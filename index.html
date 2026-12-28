@@ -485,6 +485,67 @@ printWindow.print();
 
 }
 // MESSAGE
+  / SEARCH VERIFICATION HISTORY
+async function searchHistory(){
+
+const date = document.getElementById("searchDate").value;
+const equipment = document.getElementById("searchEquipment").value.trim().toLowerCase();
+const verifier = document.getElementById("searchVerifier").value.trim().toLowerCase();
+
+const table = document.getElementById("historyTable");
+table.innerHTML = "<tr><td colspan='7'>Searching...</td></tr>";
+
+try{
+
+const snapshot = await db.collection("verifications")
+.orderBy("createdAt","desc")
+.limit(500)
+.get();
+
+table.innerHTML = "";
+
+let count = 0;
+
+snapshot.forEach(doc=>{
+
+const x = doc.data();
+
+if(date && x.date !== date) return;
+
+if(equipment && !String(x.equipmentId || "").toLowerCase().includes(equipment)) return;
+
+if(verifier && !String(x.verifier || "").toLowerCase().includes(verifier)) return;
+
+const tr = document.createElement("tr");
+
+[
+x.date,
+x.equipmentId,
+x.verifier,
+x.presence,
+x.condition,
+x.cycle,
+x.notes
+].forEach(value=>{
+const td = document.createElement("td");
+td.textContent = value || "";
+tr.appendChild(td);
+});
+
+table.appendChild(tr);
+count++;
+
+});
+
+if(count === 0){
+table.innerHTML = "<tr><td colspan='7'>No matching records found.</td></tr>";
+}
+
+}catch(error){
+table.innerHTML = "<tr><td colspan='7'>Search Error: "+escapeHTML(error.message)+"</td></tr>";
+}
+
+}
   // DOWNLOAD VERIFICATION REPORT AS EXCEL
 function downloadExcel(){
 
