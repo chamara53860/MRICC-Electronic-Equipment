@@ -435,7 +435,44 @@ table.innerHTML="<tr><td colspan='7'>No verification records found.</td></tr>";
 table.innerHTML="<tr><td colspan='7'>History Error: "+escapeHTML(error.message)+"</td></tr>";
 }
 }
+// DOWNLOAD VERIFICATION REPORT AS PDF
+function downloadPDF(){
 
+const table = document.getElementById("historyTable");
+
+if(!table || table.rows.length===0){
+alert("No verification records available.");
+return;
+}
+
+const printWindow = window.open("", "_blank");
+
+printWindow.document.write(`
+<html>
+<head>
+<title>MRICC Verification Report</title>
+<style>
+body{font-family:Arial,sans-serif;padding:20px}
+h2{text-align:center;color:#12345a}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #333;padding:8px;text-align:left}
+th{background:#dbeafe}
+</style>
+</head>
+<body>
+<h2>MRICC Electronic Equipment Management System</h2>
+<h3>Physical Verification Report</h3>
+<table>
+${table.parentElement.querySelector("table").innerHTML}
+</table>
+</body>
+</html>
+`);
+
+printWindow.document.close();
+printWindow.print();
+
+}
 // MESSAGE
 function showMessage(element,message){
 element.textContent=message;
