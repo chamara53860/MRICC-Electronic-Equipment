@@ -248,7 +248,7 @@ async function loadHistory() {
     if (snap.empty) { $("historyList").textContent = "තවම පරීක්ෂණ වාර්තා නැත."; return; }
     snap.forEach(d => {
       const x = d.data(), div = document.createElement("div"); div.className = "item";
-      div.textContent = ${x.date || ""} | ${x.equipmentId || ""} | ${x.verifier || ""} | ${x.presence || ""} | ${x.condition || ""} | ${x.cycle || ""} | ${x.notes || ""};
+     div.textContent = ${x.date || ""} | ${x.equipmentId || ""} | ${x.verifier || ""} | ${x.presence || ""} | ${x.condition || ""} | ${x.cycle || ""} | ${x.notes || ""};
       $("historyList").appendChild(div);
     });
   } catch(e) { setStatus("historyList", "වාර්තා ලබාගැනීමට නොහැකි විය: " + e.message); }
