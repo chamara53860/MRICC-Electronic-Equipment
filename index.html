@@ -336,9 +336,27 @@ item.name,
 item.location
 ];
 
-values.forEach(value=>{
+values.forEach((value,index)=>{
 const td=document.createElement("td");
+
 td.textContent=value||"";
+
+if(index===1 && String(item.name||"").toLowerCase().includes("akg")){
+
+const img=document.createElement("img");
+
+img.src="images/AKG%20-%20Dynamic%20wired%20microphone%20D5.jpg";
+
+img.alt="AKG Dynamic Wired Microphone D5";
+
+img.style.width="100px";
+img.style.height="100px";
+img.style.objectFit="contain";
+img.style.display="block";
+
+td.appendChild(img);
+}
+
 tr.appendChild(td);
 });
 
