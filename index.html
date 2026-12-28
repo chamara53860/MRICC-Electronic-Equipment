@@ -115,6 +115,7 @@ h3{color:#12345a}
 <div class="card">
 <h3>4. Verification History</h3>
 <button onclick="loadHistory()">Refresh History</button><button onclick="downloadPDF()">Download PDF</button>
+<button onclick="downloadExcel()">Download Excel</button> 
 <button onclick="window.print()">Print Report</button>
 <div class="tablewrap">
 <table>
@@ -474,6 +475,41 @@ printWindow.print();
 
 }
 // MESSAGE
+  // DOWNLOAD VERIFICATION REPORT AS EXCEL
+function downloadExcel(){
+
+const table = document.querySelector("#historyTable").closest("table");
+
+if(!table || table.rows.length <= 1){
+alert("No verification records available.");
+return;
+}
+
+let csv = [];
+
+for(let row of table.rows){
+let cells = [];
+
+for(let cell of row.cells){
+let value = cell.innerText.replace(/"/g,'""');
+cells.push('"' + value + '"');
+}
+
+csv.push(cells.join(","));
+}
+
+const blob = new Blob(
+["\uFEFF" + csv.join("\n")],
+{type:"text/csv;charset=utf-8;"}
+);
+
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = "MRICC_Verification_Report.csv";
+link.click();
+
+URL.revokeObjectURL(link.href);
+}
 function showMessage(element,message){
 element.textContent=message;
 element.classList.remove("hidden");
