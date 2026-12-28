@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MRICC Electronic Equipment</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+    body { margin: 0; }
+    header { background: #123b63; color: white; padding: 18px 16px; }
+    header h1 { margin: 0 0 5px; font-size: 22px; }
+    header p { margin: 0; opacity: .9; }
+    main { max-width: 1100px; margin: 18px auto; padding: 0 14px 40px; }
+    section { background: white; border-radius: 12px; padding: 16px; margin: 14px 0; box-shadow: 0 2px 10px #12213a12; }
+    h2 { margin-top: 0; font-size: 19px; }
+    label { display: block; font-weight: 600; margin: 10px 0 5px; }
+    input, select, textarea, button { font: inherit; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; width: 100%; box-sizing: border-box; }
+    textarea { min-height: 75px; }
+    button { background: #145a91; color: white; border: 0; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    button.secondary { background: #475569; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 10px; }
+    .muted { color: #64748b; font-size: 13px; }
+    .status { padding: 10px; border-radius: 8px; background: #eef4fa; white-space: pre-wrap; margin: 10px 0; }
+    .item { border: 1px solid #e2e8f0; border-radius: 9px; padding: 12px; margin: 9px 0; }
+    .item strong { color: #123b63; }
+    .hidden { display: none; }
+    .danger { color: #a11; }
+    @media (min-width: 700px) { .half { display:grid; grid-template-columns:1fr 1fr; gap:14px; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>MRICC Electronic Equipment</h1>
+  <p>ඉලෙක්ට්‍රොනික උපකරණ ලේඛනය සහ භෞතික පරීක්ෂාව</p>
+</header>
+<main>
+  <section id="loginSection">
+    <h2>පද්ධතියට ඇතුළු වීම</h2>
+    <p class="muted">Firebase Authentication Email/Password ගිණුම භාවිතා කරන්න.</p>
+    <label for="email">Email ලිපිනය</label><input id="email" type="email" autocomplete="username">
+    <label for="password">මුරපදය</label><input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn">Login</button>
+    <div id="loginStatus" class="status">Firebase සැකසුම් ඇතුළත් කළ පසු Login කළ හැක.</div>
+  </section>
+
+  <div id="appSection" class="hidden">
+    <section>
+      <div class="grid">
+        <div><h2>උපකරණ ලේඛනය</h2><p class="muted">Excel ගොනුවේ පළමු Sheet එකෙන් දත්ත ආයාත කරන්න.</p></div>
+        <div><button class="secondary" id="logoutBtn">Logout</button></div>
+      </div>
+      <label for="excelFile">Excel ගොනුව තෝරන්න (.xlsx)</label>
+      <input id="excelFile" type="file" accept=".xlsx,.xls">
+      <button id="importBtn">Excel දත්ත Firebase වෙත ඇතුළත් කරන්න</button>
+      <div id="importStatus" class="status">දත්ත ආයාත කිරීමට පෙර Excel ගොනුව තෝරන්න.</div>
+      <p class="muted">සටහන: ආයාත කිරීමේදී Asset Code හෝ Serial අංකය අනුව ලේඛන ID සකස් කරයි. ආයාත කිරීමට පෙර නිවැරදි Excel ගොනුව තෝරාගන්න.</p>
+    </section>
+
+    <section>
+      <h2>උපකරණ සෙවීම</h2>
+      <div class="grid">
+        <div><label for="searchBox">නම / Serial / Asset Code / ස්ථානය</label><input id="searchBox" placeholder="සෙවීමට ටයිප් කරන්න"></div>
+        <div><label for="locationFilter">ස්ථානය</label><input id="locationFilter" placeholder="ස්ථානය අනුව පෙරහන් කරන්න"></div>
+      </div>
+      <div id="equipmentList" class="status">දත්ත ලබාගැනීමට Login වන්න.</div>
+    </section>
+
+    <section>
+      <h2>භෞතික පරීක්ෂාව සටහන් කිරීම</h2>
+      <p class="muted">පළමුව ඉහළ ලැයිස්තුවෙන් උපකරණයක් තෝරා එහි Asset Code හෝ Serial අංකය මෙහි ඇතුළත් කරන්න.</p>
+      <div class="grid">
+        <div><label for="equipmentId">Asset Code / Serial</label><input id="equipmentId" placeholder="උපකරණ හඳුනාගැනීමේ අංකය"></div>
+        <div><label for="cycle">පරීක්ෂණ වාරය</label><select id="cycle"><option value="Monthly">මාසික</option><option value="Quarterly">ත්‍රैमাসික (මාස 3කට වරක්)</option><option value="Annual">වාර්ෂික</option></select></div>
+        <div><label for="verifyDate">පරීක්ෂා කළ දිනය</label><input id="verifyDate" type="date"></div>
+        <div><label for="verifier">පරීක්ෂා කළ නිලධාරියාගේ නම</label><input id="verifier" placeholder="නම ඇතුළත් කරන්න"></div>
+        <div><label for="presence">උපකරණයේ තත්ත්වය / ස්ථානය</label><select id="presence"><option value="Present">තිබේ (Present)</option><option value="Missing">නැතිවී ඇත (Missing)</option><option value="Moved">වෙනත් ස්ථානයකට මාරු කර ඇත</option><option value="Unable to verify">පරීක්ෂා කිරීමට නොහැකි විය</option></select></div>
+        <div><label for="condition">ක්‍රියාකාරී තත්ත්වය</label><select id="condition"><option value="Working">ක්‍රියාත්මකයි</option><option value="Not working">ක්‍රියාත්මක නොවේ</option><option value="Unable to test">පරීක්ෂා කළ නොහැක</option><option value="Needs repair">අලුත්වැඩියා කළ යුතුයි</option></select></div>
+      </div>
+      <label for="actualLocation">දැනට තිබෙන ස්ථානය (අදාළ නම්)</label><input id="actualLocation" placeholder="නව ස්ථානය">
+      <label for="notes">සටහන්</label><textarea id="notes" placeholder="අමතර විස්තර"></textarea>
+      <button id="saveVerificationBtn">පරීක්ෂණ වාර්තාව සුරකින්න</button>
+      <div id="verifyStatus" class="status">පරීක්ෂණ වාර්තාවක් සුරැකීමට උපකරණ අංකය සහ නිලධාරියාගේ නම ඇතුළත් කරන්න.</div>
+    </section>
+
+    <section>
+      <h2>මෑත පරීක්ෂණ වාර්තා</h2>
+      <div id="historyList" class="status">වාර්තා ලබාගැනීමට බලා සිටින්න.</div>
+    </section>
+  </div>
+  <section>
+    <h2>සැකසුම් සටහන</h2>
+    <p class="muted">මෙය ආරම්භක වෙබ් යෙදුම් ගොනුවකි. භාවිතයට පෙර Firebase Web App Config, Email/Password Authentication සහ ආරක්ෂිත Firestore Rules සකස් කළ යුතුය. Firestore Rules පරීක්ෂා නොකර පොදු read/write අවසර ලබා නොදෙන්න. මෙම ගොනුවේ ඡායාරූප උඩුගත කිරීම, Hosting හෝ APK සකස් කිරීම තවම ඇතුළත් නොවේ.</p>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* Firebase Console > Project settings > Your apps > Web app config
+   මෙම අගයන් ඔබේ පරිගණකයේ පමණක් ඇතුළත් කරන්න. Password එක මෙහි ලියන්න එපා. */
+const firebaseConfig = {
+  apiKey: "AIzaSyCOCcqHVCBbCInF5lQQRdtOfVGkDhr5ius",
+  authDomain: "mricc-navy-welfare.firebaseapp.com",
+  projectId:  "mricc-navy-welfare",
+  storageBucket:  "mricc-navy-welfare.firebasestorage.app",
+  messagingSenderId:"1066001298355",
+  appId:  "1:1066001298355:web:044725d103cf2a656ad1c6",
+};
+
+let auth = null, db = null, currentUser = null, equipmentCache = [];
+const $ = id => document.getElementById(id);
+const setStatus = (id, message) => { $(id).textContent = message; };
+function readyConfig() {
+  return firebaseConfig.apiKey !== "PASTE_API_KEY" &&
+    firebaseConfig.authDomain !== "PASTE_AUTH_DOMAIN" &&
+    firebaseConfig.projectId !== "PASTE_PROJECT_ID" &&
+    firebaseConfig.appId !== "PASTE_APP_ID";
+}
+try {
+  if (readyConfig()) {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      $("loginSection").classList.toggle("hidden", !!user);
+      $("appSection").classList.toggle("hidden", !user);
+      if (user) { loadEquipment(); loadHistory(); }
+    });
+  } else {
+    setStatus("loginStatus", "Firebase Config තවම ඇතුළත් කර නැත. PASTE_API_KEY ඇතුළු අගයන් ඔබේ Firebase Web App Config අනුව වෙනස් කරන්න.");
+  }
+} catch (e) { setStatus("loginStatus", "Firebase ආරම්භ කිරීමේ දෝෂය: " + e.message); }
+
+$("loginBtn").onclick = async () => {
+  if (!auth) return setStatus("loginStatus", "පළමුව Firebase Config නිවැරදිව ඇතුළත් කරන්න.");
+  try { await auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value); }
+  catch(e) { setStatus("loginStatus", "Login අසාර්ථකයි: " + e.message); }
+};
+$("logoutBtn").onclick = () => auth && auth.signOut();
+
+function normalizeKey(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function getField(row, candidates) {
+  const keys = Object.keys(row);
+  for (const candidate of candidates) {
+    const found = keys.find(k => normalizeKey(k) === normalizeKey(candidate));
+    if (found !== undefined && row[found] !== undefined && row[found] !== "") return row[found];
+  }
+  return "";
+}
+function safeDocId(value) {
+  return String(value || "").trim().replace(/[\/\\?#\[\]]/g, "-").slice(0, 120);
+}
+$("importBtn").onclick = async () => {
+  const file = $("excelFile").files[0];
+  if (!db || !currentUser) return setStatus("importStatus", "පළමුව Login වන්න.");
+  if (!file) return setStatus("importStatus", "Excel ගොනුව තෝරා නැත.");
+  try {
+    const data = await file.arrayBuffer();
+    const workbook = XLSX.read(data, {type:"array"});
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, {defval:""});
+    if (!rows.length) return setStatus("importStatus", "Excel Sheet එකේ දත්ත හමු නොවීය.");
+    let batch = db.batch(), count = 0, total = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const serial = getField(r, ["serial","serial no","serial number","s/n"]);
+      const assetCode = getField(r, ["asset code","assetcode","code","equipment code"]);
+      const name = getField(r, ["asset name","equipment name","name","description"]);
+      const model = getField(r, ["model","make/model"]);
+      const location = getField(r, ["location","present location","place"]);
+      const cost = getField(r, ["cost","value","price"]);
+      const key = safeDocId(assetCode || serial || ("excel-row-" + (i+2)));
+      const doc = {
+        serial: String(serial || ""),
+        assetCode: String(assetCode || ""),
+        name: String(name || ""),
+        model: String(model || ""),
+        location: String(location || ""),
+        cost: String(cost || ""),
+        importedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      batch.set(db.collection("equipment").doc(key), doc, {merge:true});
+      count++; total++;
+      if (count === 400) { await batch.commit(); batch = db.batch(); count = 0; }
+    }
+    if (count) await batch.commit();
+    setStatus("importStatus", "සාර්ථකයි. " + total + " පේළි Firebase වෙත යැවීමට ඉල්ලීම සම්පූර්ණයි. දැන් ලැයිස්තුව නැවත පූරණය කරයි.");
+    await loadEquipment();
+  } catch(e) { setStatus("importStatus", "ආයාත කිරීමේ දෝෂය: " + e.message + "\nFirestore Rules සහ Excel තීරු නාම පරීක්ෂා කරන්න."); }
+};
+async function loadEquipment() {
+  if (!db) return;
+  try {
+    const snap = await db.collection("equipment").get();
+    equipmentCache = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    renderEquipment();
+  } catch(e) { setStatus("equipmentList", "දත්ත ලබාගැනීමට නොහැකි විය: " + e.message); }
+}
+function renderEquipment() {
+  const q = $("searchBox").value.toLowerCase(), loc = $("locationFilter").value.toLowerCase();
+  const filtered = equipmentCache.filter(x =>
+    [x.name,x.serial,x.assetCode,x.model,x.location,x.id].join(" ").toLowerCase().includes(q) &&
+    String(x.location || "").toLowerCase().includes(loc));
+  $("equipmentList").innerHTML = filtered.length ? "" : "ගැළපෙන උපකරණ හමු නොවීය.";
+  filtered.slice(0,300).forEach(x => {
+    const div = document.createElement("div"); div.className = "item";
+    const title = document.createElement("strong"); title.textContent = x.name || "නම සඳහන් නැත";
+    const detail = document.createElement("div");
+    detail.textContent = "Asset Code: " + (x.assetCode || "-") + " | Serial: " + (x.serial || "-") +
+      " | Model: " + (x.model || "-") + " | ස්ථානය: " + (x.location || "-");
+    const choose = document.createElement("button"); choose.textContent = "මෙම උපකරණය පරීක්ෂාවට තෝරන්න";
+    choose.onclick = () => { $("equipmentId").value = x.assetCode || x.serial || x.id; window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}); };
+    div.append(title, detail, choose); $("equipmentList").appendChild(div);
+  });
+  if (filtered.length > 300) { const p = document.createElement("p"); p.textContent = "පළමු 300 ප්‍රතිඵල පමණක් පෙන්වයි. තවත් සෙවීමට පෙරහන් භාවිතා කරන්න."; $("equipmentList").appendChild(p); }
+}
+$("searchBox").oninput = renderEquipment;
+$("locationFilter").oninput = renderEquipment;
+
+$("saveVerificationBtn").onclick = async () => {
+  if (!db || !currentUser) return setStatus("verifyStatus", "පළමුව Login වන්න.");
+  const equipmentId = $("equipmentId").value.trim(), verifier = $("verifier").value.trim(), date = $("verifyDate").value;
+  if (!equipmentId || !verifier || !date) return setStatus("verifyStatus", "උපකරණ අංකය, පරීක්ෂා කළ දිනය සහ නිලධාරියාගේ නම අනිවාර්යයි.");
+  try {
+    await db.collection("equipment_verifications").add({
+      equipmentId, cycle:$("cycle").value, date, verifier,
+      presence:$("presence").value, condition:$("condition").value,
+      actualLocation:$("actualLocation").value.trim(),
+      notes:$("notes").value.trim(),
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+      createdBy:currentUser.uid
+    });
+    setStatus("verifyStatus", "පරීක්ෂණ වාර්තාව සාර්ථකව සුරැකිණි.");
+    $("notes").value = ""; await loadHistory();
+  } catch(e) { setStatus("verifyStatus", "වාර්තාව සුරැකීමට නොහැකි විය: " + e.message + "\nFirestore Rules පරීක්ෂා කරන්න."); }
+};
+async function loadHistory() {
+  if (!db) return;
+  try {
+    const snap = await db.collection("equipment_verifications").orderBy("createdAt","desc").limit(50).get();
+    $("historyList").innerHTML = "";
+    if (snap.empty) { $("historyList").textContent = "තවම පරීක්ෂණ වාර්තා නැත."; return; }
+    snap.forEach(d => {
+      const x = d.data(), div = document.createElement("div"); div.className = "item";
+      div.textContent = ${x.date || ""} | ${x.equipmentId || ""} | ${x.verifier || ""} | ${x.presence || ""} | ${x.condition || ""} | ${x.cycle || ""} | ${x.notes || ""};
+      $("historyList").appendChild(div);
+    });
+  } catch(e) { setStatus("historyList", "වාර්තා ලබාගැනීමට නොහැකි විය: " + e.message); }
+}
+$("verifyDate").value = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
