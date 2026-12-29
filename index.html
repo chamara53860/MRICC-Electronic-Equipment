@@ -56,6 +56,7 @@ font-weight:bold;
 }
 
 button:hover{background:#0c416e}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.danger{background:#b91c1c}
 
 .hidden{display:none}
@@ -78,6 +79,7 @@ padding:10px;
 border:1px solid #ddd;
 text-align:left;
 font-size:14px;
+vertical-align:middle;
 }
 
 th{background:#e2e8f0}
@@ -99,6 +101,58 @@ color:#64748b;
 
 h3{color:#12345a}
 
+.image-preview{
+width:180px;
+height:150px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:8px;
+background:#f8fafc;
+}
+
+.equipment-thumb{
+width:90px;
+height:80px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:6px;
+background:#f8fafc;
+cursor:pointer;
+}
+
+.no-image{
+font-size:12px;
+color:#64748b;
+}
+
+.image-modal{
+position:fixed;
+z-index:9999;
+inset:0;
+background:#000d;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.image-modal img{
+max-width:95%;
+max-height:85vh;
+object-fit:contain;
+background:white;
+border-radius:8px;
+}
+
+.modal-close{
+position:absolute;
+top:15px;
+right:15px;
+width:auto;
+padding:10px 18px;
+background:#b91c1c;
+}
+
 @media print{
 header{background:white;color:black}
 button,input,select,textarea,.no-print{
@@ -108,6 +162,7 @@ body{background:white}
 .card{box-shadow:none}
 .container{max-width:100%;margin:0;padding:0}
 }
+
 </style>
 </head>
 
@@ -160,6 +215,7 @@ Login
 
 <p class="small">
 Excel ගොනුවේ පළමු පේළියේ තීරු නාම ඇතුළත් කරන්න.
+Equipment ID, Equipment Name සහ Location යන තීරු භාවිතා කරන්න.
 </p>
 
 <input type="file" id="excelFile"
@@ -172,10 +228,49 @@ Upload Excel Data
 <div id="uploadMessage" class="status hidden"></div>
 </div>
 
+<!-- EQUIPMENT IMAGE UPLOAD -->
+
+<div class="card no-print">
+<h3>2. Equipment Image Upload</h3>
+
+<label>Equipment ID</label>
+<input id="imageEquipmentId"
+placeholder="Enter Equipment ID">
+
+<label>Select Equipment Image</label>
+<input type="file"
+id="equipmentImage"
+accept="image/*"
+onchange="previewEquipmentImage()">
+
+<div id="imagePreviewBox"
+style="display:none;margin:12px 0;">
+
+<p class="small">Image Preview</p>
+
+<img id="imagePreview"
+class="image-preview"
+alt="Equipment Image Preview">
+
+</div>
+
+<button id="imageUploadButton"
+onclick="uploadEquipmentImage()">
+Upload Equipment Image
+</button>
+
+<div id="imageMessage" class="status hidden"></div>
+
+<p class="small">
+Maximum image size: 5 MB.
+Upload the equipment Excel data before uploading its image.
+</p>
+</div>
+
 <!-- EQUIPMENT SEARCH -->
 
 <div class="card">
-<h3>2. Equipment Search</h3>
+<h3>3. Equipment Search</h3>
 
 <input id="searchInput"
 placeholder="Search Equipment ID / Name / Location"
@@ -188,6 +283,7 @@ oninput="searchEquipment()">
 <thead>
 <tr>
 <th>Equipment ID</th>
+<th>Image</th>
 <th>Equipment Name</th>
 <th>Location</th>
 <th>Details</th>
@@ -202,7 +298,7 @@ oninput="searchEquipment()">
 <!-- PHYSICAL VERIFICATION -->
 
 <div class="card no-print">
-<h3>3. Physical Verification</h3>
+<h3>4. Physical Verification</h3>
 
 <input id="verifyId"
 placeholder="Equipment ID">
@@ -240,7 +336,7 @@ Save Verification
 
 <div class="card">
 
-<h3>4. Verification History</h3>
+<h3>5. Verification History</h3>
 
 <div class="grid no-print">
 
@@ -249,7 +345,7 @@ Save Verification
 </div>
 
 <div>
-<button onclick="downloadPDF()">Download PDF</button>
+<button onclick="downloadPDF()">Download PDF / Print</button>
 </div>
 
 <div>
@@ -311,13 +407,30 @@ Show All
 </div>
 </div>
 
-<!-- FIREBASE -->
+<!-- IMAGE VIEW MODAL -->
+
+<div id="imageModal" class="image-modal hidden"
+onclick="closeImageModal()">
+
+<button class="modal-close"
+onclick="closeImageModal()">
+Close
+</button>
+
+<img id="modalImage" src="" alt="Equipment Image"
+onclick="event.stopPropagation()">
+
+</div>
+
+<!-- FIREBASE LIBRARIES -->
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
@@ -338,9 +451,11 @@ firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
 const db = firebase.firestore();
+const storage = firebase.storage();
 
 let equipmentData = [];
 let historyData = [];
+
 
 // LOGIN
 
@@ -388,6 +503,7 @@ btn.disabled = false;
 
 }
 
+
 // LOGOUT
 
 async function logout(){
@@ -399,6 +515,7 @@ alert("Logout Error: " + error.message);
 }
 
 }
+
 
 // LOGIN STATUS
 
@@ -432,6 +549,7 @@ historyData = [];
 }
 
 });
+
 
 // EXCEL IMPORT
 
@@ -550,6 +668,7 @@ showMessage(msg,
 
 }
 
+
 // LOAD EQUIPMENT
 
 async function loadEquipment(){
@@ -558,7 +677,7 @@ const table =
 document.getElementById("equipmentTable");
 
 table.innerHTML =
-"<tr><td colspan='4'>Loading...</td></tr>";
+"<tr><td colspan='5'>Loading...</td></tr>";
 
 try{
 
@@ -568,21 +687,31 @@ await db.collection("equipment").get();
 equipmentData = [];
 
 snapshot.forEach(doc=>{
-equipmentData.push(doc.data());
+
+const item = doc.data();
+
+equipmentData.push({
+...item,
+equipmentId:item.equipmentId || doc.id
+});
+
 });
 
 searchEquipment();
 
 }catch(error){
 
+console.error(error);
+
 table.innerHTML =
-"<tr><td colspan='4'>Error: " +
+"<tr><td colspan='5'>Error: " +
 escapeHTML(error.message) +
 "</td></tr>";
 
 }
 
 }
+
 
 // SEARCH EQUIPMENT
 
@@ -619,41 +748,70 @@ filtered.forEach(item=>{
 
 const tr = document.createElement("tr");
 
-const values = [
-item.equipmentId,
-item.name,
-item.location
-];
+// EQUIPMENT ID
 
-values.forEach((value,index)=>{
+const id = document.createElement("td");
 
-const td = document.createElement("td");
+id.textContent = item.equipmentId || "";
 
-td.textContent = value || "";
+tr.appendChild(id);
 
-if(index === 1 &&
-String(item.name || "")
-.toLowerCase().includes("akg")){
+
+// EQUIPMENT IMAGE
+
+const imageCell = document.createElement("td");
+
+if(item.imageUrl){
 
 const img = document.createElement("img");
 
-img.src =
-"images/AKG%20-%20Dynamic%20wired%20microphone%20D5.jpg";
+img.src = item.imageUrl;
+img.alt = item.name || "Equipment Image";
+img.className = "equipment-thumb";
 
-img.alt = "AKG Dynamic Wired Microphone D5";
+img.onclick = ()=>{
+openImageModal(item.imageUrl);
+};
 
-img.style.width = "100px";
-img.style.height = "100px";
-img.style.objectFit = "contain";
-img.style.display = "block";
+img.onerror = ()=>{
+imageCell.textContent = "Image unavailable";
+};
 
-td.appendChild(img);
+imageCell.appendChild(img);
+
+}else{
+
+const noImage = document.createElement("span");
+
+noImage.className = "no-image";
+noImage.textContent = "No Image";
+
+imageCell.appendChild(noImage);
 
 }
 
-tr.appendChild(td);
+tr.appendChild(imageCell);
 
-});
+
+// EQUIPMENT NAME
+
+const name = document.createElement("td");
+
+name.textContent = item.name || "";
+
+tr.appendChild(name);
+
+
+// LOCATION
+
+const location = document.createElement("td");
+
+location.textContent = item.location || "";
+
+tr.appendChild(location);
+
+
+// DETAILS
 
 const details = document.createElement("td");
 
@@ -672,6 +830,7 @@ document.getElementById("verifyId")
 };
 
 details.appendChild(btn);
+
 tr.appendChild(details);
 
 table.appendChild(tr);
@@ -681,11 +840,212 @@ table.appendChild(tr);
 if(filtered.length === 0){
 
 table.innerHTML =
-"<tr><td colspan='4'>No equipment records found.</td></tr>";
+"<tr><td colspan='5'>No equipment records found.</td></tr>";
 
 }
 
 }
+
+
+// IMAGE PREVIEW
+
+function previewEquipmentImage(){
+
+const file =
+document.getElementById("equipmentImage").files[0];
+
+const preview =
+document.getElementById("imagePreview");
+
+const box =
+document.getElementById("imagePreviewBox");
+
+if(!file){
+
+box.style.display = "none";
+return;
+
+}
+
+if(!file.type.startsWith("image/")){
+
+alert("Please select an image file.");
+
+document.getElementById("equipmentImage").value = "";
+
+box.style.display = "none";
+
+return;
+
+}
+
+if(file.size > 5 * 1024 * 1024){
+
+alert("Image size must be less than 5 MB.");
+
+document.getElementById("equipmentImage").value = "";
+
+box.style.display = "none";
+
+return;
+
+}
+
+preview.src = URL.createObjectURL(file);
+
+box.style.display = "block";
+
+}
+
+
+// UPLOAD EQUIPMENT IMAGE
+
+async function uploadEquipmentImage(){
+
+const equipmentId =
+document.getElementById("imageEquipmentId")
+.value.trim();
+
+const file =
+document.getElementById("equipmentImage").files[0];
+
+const msg =
+document.getElementById("imageMessage");
+
+const btn =
+document.getElementById("imageUploadButton");
+
+if(!equipmentId || !file){
+
+showMessage(msg,
+"Please enter Equipment ID and select an image.");
+
+return;
+
+}
+
+if(!file.type.startsWith("image/")){
+
+showMessage(msg,"Please select a valid image.");
+
+return;
+
+}
+
+if(file.size > 5 * 1024 * 1024){
+
+showMessage(msg,
+"Image size must be less than 5 MB.");
+
+return;
+
+}
+
+if(!auth.currentUser){
+
+showMessage(msg,"Please login again.");
+
+return;
+
+}
+
+btn.disabled = true;
+
+try{
+
+showMessage(msg,"Uploading image...");
+
+const equipmentRef =
+db.collection("equipment").doc(equipmentId);
+
+const equipmentDoc = await equipmentRef.get();
+
+if(!equipmentDoc.exists){
+
+showMessage(msg,
+"Equipment ID not found. Upload the equipment Excel file first.");
+
+return;
+
+}
+
+const safeName =
+file.name.replace(/[^a-zA-Z0-9.-]/g,"");
+
+const imagePath =
+"equipment_images/" +
+encodeURIComponent(equipmentId) +
+"/" + Date.now() + "_" + safeName;
+
+const imageRef =
+storage.ref().child(imagePath);
+
+await imageRef.put(file,{
+contentType:file.type
+});
+
+const imageUrl =
+await imageRef.getDownloadURL();
+
+await equipmentRef.update({
+
+imageUrl:imageUrl,
+imagePath:imagePath
+
+});
+
+showMessage(msg,
+"Equipment image uploaded successfully!");
+
+document.getElementById("equipmentImage").value = "";
+
+document.getElementById("imagePreviewBox")
+.style.display = "none";
+
+document.getElementById("imageEquipmentId").value = "";
+
+await loadEquipment();
+
+}catch(error){
+
+console.error("Image Upload Error:",error);
+
+showMessage(msg,
+"Image Upload Error: " + error.code +
+" : " + error.message);
+
+}finally{
+
+btn.disabled = false;
+
+}
+
+}
+
+
+// OPEN IMAGE
+
+function openImageModal(url){
+
+document.getElementById("modalImage").src = url;
+
+document.getElementById("imageModal")
+.classList.remove("hidden");
+
+}
+
+
+// CLOSE IMAGE
+
+function closeImageModal(){
+
+document.getElementById("imageModal")
+.classList.add("hidden");
+
+document.getElementById("modalImage").src = "";
+
+}
+
 
 // SAVE VERIFICATION
 
@@ -723,8 +1083,11 @@ return;
 }
 
 if(!auth.currentUser){
+
 showMessage(msg,"Please login again.");
+
 return;
+
 }
 
 try{
@@ -769,6 +1132,7 @@ showMessage(msg,
 
 }
 
+
 // LOAD HISTORY
 
 async function loadHistory(){
@@ -810,6 +1174,7 @@ escapeHTML(error.message) +
 }
 
 }
+
 
 // DISPLAY HISTORY
 
@@ -856,6 +1221,7 @@ table.innerHTML =
 
 }
 
+
 // SEARCH HISTORY
 
 async function searchHistory(){
@@ -891,7 +1257,8 @@ displayHistory(filtered);
 
 }
 
-// DOWNLOAD PDF
+
+// DOWNLOAD PDF / PRINT
 
 function downloadPDF(){
 
@@ -903,6 +1270,7 @@ if(!table || table.rows.length === 0 ||
 table.rows[0].cells.length === 1)){
 
 alert("No verification records available.");
+
 return;
 
 }
@@ -912,6 +1280,7 @@ const printWindow = window.open("","_blank");
 if(!printWindow){
 
 alert("Please allow pop-ups to download the report.");
+
 return;
 
 }
@@ -948,6 +1317,7 @@ printWindow.print();
 
 }
 
+
 // DOWNLOAD EXCEL
 
 function downloadExcel(){
@@ -955,6 +1325,7 @@ function downloadExcel(){
 if(historyData.length === 0){
 
 alert("No verification records available.");
+
 return;
 
 }
@@ -998,14 +1369,17 @@ alert("Excel Error: " + error.message);
 
 }
 
+
 // MESSAGE
 
 function showMessage(element,message){
 
 element.textContent = message;
+
 element.classList.remove("hidden");
 
 }
+
 
 // HTML SAFETY
 
