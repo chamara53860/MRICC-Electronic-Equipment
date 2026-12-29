@@ -7,31 +7,161 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:#12345a;color:white;padding:20px;text-align:center}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f5f9;
+color:#1e293b;
+}
+
+header{
+background:#12345a;
+color:white;
+padding:20px;
+text-align:center;
+}
+
 header h2{margin:0 0 8px}
-.container{max-width:1100px;margin:20px auto;padding:15px}
-.card{background:white;padding:20px;margin-bottom:18px;border-radius:10px;box-shadow:0 2px 8px #0001}
-input,select,textarea,button{width:100%;padding:11px;margin:7px 0;border:1px solid #cbd5e1;border-radius:6px;font-size:15px}
-button{background:#155e9b;color:white;border:0;cursor:pointer;font-weight:bold}
+
+.container{
+max-width:1100px;
+margin:20px auto;
+padding:15px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:18px;
+border-radius:10px;
+box-shadow:0 2px 8px #0001;
+}
+
+input,select,textarea,button{
+width:100%;
+padding:11px;
+margin:7px 0;
+border:1px solid #cbd5e1;
+border-radius:6px;
+font-size:15px;
+}
+
+button{
+background:#155e9b;
+color:white;
+border:0;
+cursor:pointer;
+font-weight:bold;
+}
+
 button:hover{background:#0c416e}
 button:disabled{opacity:.6;cursor:not-allowed}
-.hidden{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse;margin-top:12px;background:white}
-th,td{padding:10px;border:1px solid #ddd;text-align:left;font-size:14px;vertical-align:middle}
+
+/* IMPORTANT: Hidden elements must always remain hidden */
+.hidden{
+display:none !important;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:12px;
+background:white;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:left;
+font-size:14px;
+vertical-align:middle;
+}
+
 th{background:#e2e8f0}
+
 .tablewrap{overflow-x:auto}
-.status{padding:10px;background:#e0f2fe;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}
-.small{font-size:13px;color:#64748b}
+
+.status{
+padding:10px;
+background:#e0f2fe;
+border-radius:6px;
+margin:10px 0;
+overflow-wrap:anywhere;
+}
+
+.small{
+font-size:13px;
+color:#64748b;
+}
+
 h3{color:#12345a}
-.image-preview{width:180px;height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px;background:#f8fafc}
-.equipment-thumb{width:90px;height:80px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#f8fafc;cursor:pointer}
-.no-image{font-size:12px;color:#64748b}
-.image-modal{position:fixed;z-index:9999;inset:0;background:rgba(0,0,0,0.85)
-;display:flex;align-items:center;justify-content:center;padding:20px}
-.image-modal .hidden{display:none !important;} img{max-width:95%;max-height:85vh;object-fit:contain;background:white;border-radius:8px}
-.modal-close{position:absolute;top:15px;right:15px;width:auto;padding:10px 18px;background:#b91c1c}
+
+.image-preview{
+width:180px;
+height:150px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:8px;
+background:#f8fafc;
+}
+
+.equipment-thumb{
+width:90px;
+height:80px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:6px;
+background:#f8fafc;
+cursor:pointer;
+}
+
+.no-image{
+font-size:12px;
+color:#64748b;
+}
+
+/* IMAGE MODAL */
+.image-modal{
+position:fixed;
+z-index:9999;
+inset:0;
+background:rgba(0,0,0,0.85);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+/* This rule fixes the black screen issue */
+.image-modal.hidden{
+display:none !important;
+}
+
+.image-modal img{
+max-width:95%;
+max-height:85vh;
+object-fit:contain;
+background:white;
+border-radius:8px;
+}
+
+.modal-close{
+position:absolute;
+top:15px;
+right:15px;
+width:auto;
+padding:10px 18px;
+background:#b91c1c;
+z-index:10000;
+}
+
 @media print{
 header{background:white;color:black}
 button,input,select,textarea,.no-print{display:none!important}
@@ -73,10 +203,12 @@ body{background:white}
 <!-- EXCEL UPLOAD -->
 <div class="card no-print">
 <h3>1. Upload Equipment Excel File</h3>
+
 <p class="small">
 Excel ගොනුවේ පළමු පේළියේ තීරු නාම ඇතුළත් කරන්න.
 Equipment ID, Equipment Name සහ Location යන තීරු භාවිතා කරන්න.
 </p>
+
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
 <button onclick="importExcel()">Upload Excel Data</button>
 <div id="uploadMessage" class="status hidden"></div>
@@ -92,7 +224,7 @@ Equipment ID, Equipment Name සහ Location යන තීරු භාවිත
 <label>Select Equipment Image</label>
 <input type="file" id="equipmentImage" accept="image/*" onchange="previewEquipmentImage()">
 
-<div id="imagePreviewBox" style="display:none;margin:12px 0">
+<div id="imagePreviewBox" class="hidden" style="margin:12px 0">
 <p class="small">Image Preview</p>
 <img id="imagePreview" class="image-preview" alt="Equipment Image Preview">
 </div>
@@ -113,7 +245,11 @@ Save Equipment Image
 <!-- EQUIPMENT SEARCH -->
 <div class="card">
 <h3>3. Equipment Search</h3>
-<input id="searchInput" placeholder="Search Equipment ID / Name / Location" oninput="searchEquipment()">
+
+<input id="searchInput"
+placeholder="Search Equipment ID / Name / Location"
+oninput="searchEquipment()">
+
 <div id="equipmentCount" class="small"></div>
 
 <div class="tablewrap">
@@ -207,7 +343,7 @@ Save Equipment Image
 
 <!-- IMAGE VIEW MODAL -->
 <div id="imageModal" class="image-modal hidden" onclick="closeImageModal()">
-<button class="modal-close" onclick="closeImageModal()">Close</button>
+<button type="button" class="modal-close" onclick="closeImageModal()">Close</button>
 <img id="modalImage" src="" alt="Equipment Image" onclick="event.stopPropagation()">
 </div>
 
@@ -257,13 +393,19 @@ btn.disabled = true;
 showMessage(msg,"Logging in...");
 
 try{
+
 await auth.signInWithEmailAndPassword(email,password);
-msg.textContent = "Login Successful";
+showMessage(msg,"Login Successful");
+
 }catch(error){
+
 console.error("Login Error:",error);
 showMessage(msg,error.code + " : " + error.message);
+
 }finally{
+
 btn.disabled = false;
+
 }
 
 }
@@ -272,11 +414,17 @@ btn.disabled = false;
 // LOGOUT
 
 async function logout(){
+
 try{
+
 await auth.signOut();
+
 }catch(error){
+
 alert("Logout Error: " + error.message);
+
 }
+
 }
 
 
@@ -300,6 +448,8 @@ document.getElementById("mainBox").classList.add("hidden");
 
 equipmentData = [];
 historyData = [];
+
+closeImageModal();
 
 }
 
@@ -475,7 +625,6 @@ tr.appendChild(id);
 
 // IMAGE
 const imageCell = document.createElement("td");
-
 const imageSource = item.imageData || item.imageUrl || "";
 
 if(imageSource){
@@ -553,26 +702,26 @@ const preview = document.getElementById("imagePreview");
 const box = document.getElementById("imagePreviewBox");
 
 if(!file){
-box.style.display = "none";
+box.classList.add("hidden");
 return;
 }
 
 if(!file.type.startsWith("image/")){
 alert("Please select an image file.");
 document.getElementById("equipmentImage").value = "";
-box.style.display = "none";
+box.classList.add("hidden");
 return;
 }
 
 if(file.size > 10 * 1024 * 1024){
 alert("Please select an image smaller than 10 MB.");
 document.getElementById("equipmentImage").value = "";
-box.style.display = "none";
+box.classList.add("hidden");
 return;
 }
 
 preview.src = URL.createObjectURL(file);
-box.style.display = "block";
+box.classList.remove("hidden");
 
 }
 
@@ -624,7 +773,6 @@ ctx.drawImage(img,0,0,width,height);
 let quality = 0.75;
 let imageData = canvas.toDataURL("image/jpeg",quality);
 
-// Keep image safely below Firestore document size limit.
 while(imageData.length > 550000 && quality > 0.25){
 
 quality -= 0.10;
@@ -632,7 +780,6 @@ imageData = canvas.toDataURL("image/jpeg",quality);
 
 }
 
-// If still large, reduce dimensions further.
 if(imageData.length > 550000){
 
 canvas.width = Math.round(width * 0.7);
@@ -656,8 +803,10 @@ resolve(imageData);
 };
 
 img.onerror = ()=>{
+
 URL.revokeObjectURL(objectUrl);
 reject(new Error("Could not read the selected image."));
+
 };
 
 img.src = objectUrl;
@@ -718,7 +867,8 @@ imageUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
 showMessage(msg,"Equipment image saved successfully!");
 
 document.getElementById("equipmentImage").value = "";
-document.getElementById("imagePreviewBox").style.display = "none";
+document.getElementById("imagePreviewBox").classList.add("hidden");
+document.getElementById("imagePreview").src = "";
 document.getElementById("imageEquipmentId").value = "";
 
 await loadEquipment();
@@ -726,7 +876,6 @@ await loadEquipment();
 }catch(error){
 
 console.error("Image Save Error:",error);
-
 showMessage(msg,"Image Save Error: " + error.message);
 
 }finally{
@@ -742,8 +891,11 @@ btn.disabled = false;
 
 function openImageModal(url){
 
-document.getElementById("modalImage").src = url;
-document.getElementById("imageModal").classList.remove("hidden");
+const modal = document.getElementById("imageModal");
+const image = document.getElementById("modalImage");
+
+image.src = url;
+modal.classList.remove("hidden");
 
 }
 
@@ -753,13 +905,23 @@ document.getElementById("imageModal").classList.remove("hidden");
 function closeImageModal(){
 
 const modal = document.getElementById("imageModal");
+const image = document.getElementById("modalImage");
 
 modal.classList.add("hidden");
-
-document.getElementById("modalImage").src = "";
+image.src = "";
 
 }
 
+
+// CLOSE IMAGE USING ESCAPE KEY
+
+document.addEventListener("keydown",function(event){
+
+if(event.key === "Escape"){
+closeImageModal();
+}
+
+});
 
 
 // SAVE VERIFICATION
@@ -1039,4 +1201,4 @@ return String(value || "").replace(/[&<>"']/g,char=>({
 </script>
 
 </body>
-</html>
+</html
