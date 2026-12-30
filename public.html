@@ -1,77 +1,564 @@
-async function saveVerification(){
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRICC Public Equipment Information</title>
 
-const equipmentId = document.getElementById("verifyId").value.trim();
-const verifier = document.getElementById("verifier").value.trim();
-const presence = document.getElementById("presence").value;
-const condition = document.getElementById("condition").value;
-const cycle = document.getElementById("cycle").value.trim();
-const notes = document.getElementById("notes").value.trim();
+<style>
+*{box-sizing:border-box}
 
-const msg = document.getElementById("verifyMessage");
-
-if(!equipmentId || !verifier || !presence || !condition){
-showMessage(msg,"Please fill Equipment ID, Verifier, Presence and Condition.");
-return;
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f5f9;
+color:#1e293b;
 }
 
-if(!auth.currentUser){
-showMessage(msg,"Please login again.");
-return;
+header{
+background:#12345a;
+color:white;
+padding:25px 12px;
+text-align:center;
 }
+
+header h2{margin:0 0 8px}
+
+.container{
+max-width:1150px;
+margin:20px auto;
+padding:12px;
+}
+
+.card{
+background:white;
+padding:18px;
+margin-bottom:18px;
+border-radius:10px;
+box-shadow:0 2px 8px #0001;
+}
+
+input,button{
+width:100%;
+padding:11px;
+margin:7px 0;
+border:1px solid #cbd5e1;
+border-radius:6px;
+font-size:15px;
+}
+
+button{
+background:#155e9b;
+color:white;
+border:0;
+cursor:pointer;
+font-weight:bold;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:12px;
+background:white;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:left;
+font-size:14px;
+vertical-align:middle;
+}
+
+th{background:#e2e8f0}
+
+.tablewrap{overflow-x:auto}
+
+.small{
+font-size:13px;
+color:#64748b;
+}
+
+.equipment-thumb{
+width:90px;
+height:80px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:6px;
+background:#f8fafc;
+cursor:pointer;
+}
+
+.no-image{
+font-size:12px;
+color:#64748b;
+}
+
+.image-modal{
+position:fixed;
+z-index:9999;
+inset:0;
+background:rgba(0,0,0,.88);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.hidden{display:none!important}
+
+.image-modal img{
+max-width:95%;
+max-height:85vh;
+object-fit:contain;
+background:white;
+border-radius:8px;
+}
+
+.modal-close{
+position:absolute;
+top:15px;
+right:15px;
+width:auto;
+padding:10px 18px;
+background:#b91c1c;
+}
+
+h3{color:#12345a}
+
+footer{
+text-align:center;
+padding:20px;
+color:#64748b;
+font-size:13px;
+}
+
+@media(max-width:600px){
+th,td{font-size:12px;padding:7px}
+.equipment-thumb{width:65px;height:60px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>MRICC Electronic Equipment</h2>
+<div>Public Equipment Information System</div>
+<p>Equipment Details & Physical Verification History</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Equipment Search</h3>
+
+<input id="searchInput"
+placeholder="Search Equipment ID / Name / Location"
+oninput="searchEquipment()">
+
+<div id="equipmentCount" class="small"></div>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Equipment ID</th>
+<th>Image</th>
+<th>Equipment Name</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody id="equipmentTable">
+<tr><td colspan="4">Loading equipment...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Verification History</h3>
+
+<div class="grid">
+<div>
+<label class="small">Search Date</label>
+<input type="date" id="searchDate">
+</div>
+
+<div>
+<label class="small">Equipment ID</label>
+<input id="searchEquipment" placeholder="Equipment ID">
+</div>
+
+<div>
+<label class="small">Verifier Name</label>
+<input id="searchVerifier" placeholder="Verifier Name">
+</div>
+</div>
+
+<button onclick="searchHistory()">Search Verification History</button>
+<button onclick="loadHistory()">Show All History</button>
+
+<div id="historyCount" class="small"></div>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Equipment ID</th>
+<th>Verifier</th>
+<th>Presence</th>
+<th>Condition</th>
+<th>Cycle</th>
+<th>Remarks</th>
+</tr>
+</thead>
+<tbody id="historyTable">
+<tr><td colspan="7">Loading verification history...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+
+<footer>
+MRICC Electronic Equipment Management System
+</footer>
+
+<div id="imageModal" class="image-modal hidden"
+onclick="closeImageModal()">
+
+<button class="modal-close" onclick="closeImageModal()">
+Close
+</button>
+
+<img id="modalImage" src="" alt="Equipment Image"
+onclick="event.stopPropagation()">
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+apiKey: "AIzaSyCOCcqHVCBbCInF5lQQRdtOfVGkDhr5ius",
+authDomain: "mricc-navy-welfare.firebaseapp.com",
+projectId: "mricc-navy-welfare",
+storageBucket: "mricc-navy-welfare.firebasestorage.app",
+messagingSenderId: "1066001298355",
+appId: "1:1066001298355:web:044725d103cf2a656ad1c6"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.firestore();
+
+let equipmentData = [];
+let historyData = [];
+
+// LOAD EQUIPMENT
+
+async function loadEquipment(){
+
+const table = document.getElementById("equipmentTable");
+
+table.innerHTML =
+"<tr><td colspan='4'>Loading...</td></tr>";
 
 try{
 
-const verificationId = db.collection("verifications").doc().id;
+const snapshot = await db.collection("equipment").get();
 
-const verificationData = {
-date:new Date().toLocaleDateString("en-CA"),
-equipmentId:equipmentId,
-verifier:verifier,
-presence:presence,
-condition:condition,
-cycle:cycle,
-notes:notes,
-createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-user:auth.currentUser.email
-};
+equipmentData = [];
 
-const privateRef = db.collection("verifications").doc(verificationId);
+snapshot.forEach(doc=>{
 
-const publicRef = db.collection("public_verifications").doc(verificationId);
+const item = doc.data();
 
-const batch = db.batch();
-
-batch.set(privateRef,verificationData);
-
-batch.set(publicRef,{
-date:verificationData.date,
-equipmentId:equipmentId,
-verifier:verifier,
-presence:presence,
-condition:condition,
-cycle:cycle,
-notes:notes,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
+equipmentData.push({
+...item,
+equipmentId:item.equipmentId || doc.id
 });
 
-await batch.commit();
+});
 
-showMessage(msg,"Verification saved successfully.");
-
-document.getElementById("verifyId").value = "";
-document.getElementById("verifier").value = "";
-document.getElementById("presence").value = "";
-document.getElementById("condition").value = "";
-document.getElementById("cycle").value = "";
-document.getElementById("notes").value = "";
-
-loadHistory();
+searchEquipment();
 
 }catch(error){
 
 console.error(error);
-showMessage(msg,"Save Error: " + error.message);
+
+table.innerHTML =
+"<tr><td colspan='4'>Unable to load equipment information: " +
+escapeHTML(error.message) + "</td></tr>";
 
 }
 
 }
+
+// SEARCH EQUIPMENT
+
+function searchEquipment(){
+
+const query = document.getElementById("searchInput")
+.value.toLowerCase().trim();
+
+const table = document.getElementById("equipmentTable");
+
+const filtered = equipmentData.filter(item=>{
+
+return [
+item.equipmentId,
+item.name,
+item.location
+].some(value=>
+String(value || "").toLowerCase().includes(query)
+);
+
+});
+
+document.getElementById("equipmentCount").textContent =
+"Total equipment records: " + filtered.length;
+
+table.innerHTML = "";
+
+filtered.forEach(item=>{
+
+const tr = document.createElement("tr");
+
+const id = document.createElement("td");
+id.textContent = item.equipmentId || "";
+tr.appendChild(id);
+
+const imageCell = document.createElement("td");
+
+const imageSource = item.imageData || item.imageUrl || "";
+
+if(imageSource){
+
+const img = document.createElement("img");
+
+img.src = imageSource;
+img.alt = item.name || "Equipment Image";
+img.className = "equipment-thumb";
+
+img.onclick = ()=>{
+openImageModal(imageSource);
+};
+
+img.onerror = ()=>{
+imageCell.textContent = "Image unavailable";
+};
+
+imageCell.appendChild(img);
+
+}else{
+
+const noImage = document.createElement("span");
+noImage.className = "no-image";
+noImage.textContent = "No Image";
+
+imageCell.appendChild(noImage);
+
+}
+
+tr.appendChild(imageCell);
+
+const name = document.createElement("td");
+name.textContent = item.name || "";
+tr.appendChild(name);
+
+const location = document.createElement("td");
+location.textContent = item.location || "";
+tr.appendChild(location);
+
+table.appendChild(tr);
+
+});
+
+if(filtered.length === 0){
+
+table.innerHTML =
+"<tr><td colspan='4'>No equipment records found.</td></tr>";
+
+}
+
+}
+
+// LOAD PUBLIC VERIFICATION HISTORY
+
+async function loadHistory(){
+
+const table = document.getElementById("historyTable");
+
+table.innerHTML =
+"<tr><td colspan='7'>Loading...</td></tr>";
+
+try{
+
+const snapshot = await db.collection("public_verifications")
+.orderBy("createdAt","desc")
+.limit(500)
+.get();
+
+historyData = [];
+
+snapshot.forEach(doc=>{
+historyData.push(doc.data());
+});
+
+displayHistory(historyData);
+
+}catch(error){
+
+console.error("History Error:",error);
+
+table.innerHTML =
+"<tr><td colspan='7'>Unable to load verification history: " +
+escapeHTML(error.message) + "</td></tr>";
+
+}
+
+}
+
+// DISPLAY HISTORY
+
+function displayHistory(records){
+
+const table = document.getElementById("historyTable");
+
+table.innerHTML = "";
+
+document.getElementById("historyCount").textContent =
+"Verification records: " + records.length;
+
+records.forEach(item=>{
+
+const tr = document.createElement("tr");
+
+[
+item.date,
+item.equipmentId,
+item.verifier,
+item.presence,
+item.condition,
+item.cycle,
+item.notes
+].forEach(value=>{
+
+const td = document.createElement("td");
+td.textContent = value || "";
+
+tr.appendChild(td);
+
+});
+
+table.appendChild(tr);
+
+});
+
+if(records.length === 0){
+
+table.innerHTML =
+"<tr><td colspan='7'>No verification records found.</td></tr>";
+
+}
+
+}
+
+// SEARCH HISTORY
+
+function searchHistory(){
+
+const date =
+document.getElementById("searchDate").value;
+
+const equipment =
+document.getElementById("searchEquipment")
+.value.trim().toLowerCase();
+
+const verifier =
+document.getElementById("searchVerifier")
+.value.trim().toLowerCase();
+
+const filtered = historyData.filter(item=>{
+
+if(date && item.date !== date) return false;
+
+if(equipment &&
+!String(item.equipmentId || "")
+.toLowerCase().includes(equipment)) return false;
+
+if(verifier &&
+!String(item.verifier || "")
+.toLowerCase().includes(verifier)) return false;
+
+return true;
+
+});
+
+displayHistory(filtered);
+
+}
+
+// IMAGE MODAL
+
+function openImageModal(url){
+
+document.getElementById("modalImage").src = url;
+
+document.getElementById("imageModal")
+.classList.remove("hidden");
+
+}
+
+function closeImageModal(){
+
+document.getElementById("imageModal")
+.classList.add("hidden");
+
+document.getElementById("modalImage").src = "";
+
+}
+
+document.addEventListener("keydown",event=>{
+
+if(event.key === "Escape"){
+closeImageModal();
+}
+
+});
+
+// HTML SAFETY
+
+function escapeHTML(value){
+
+return String(value || "").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[char]));
+
+}
+
+// START
+
+loadEquipment();
+loadHistory();
+
+</script>
+
+</body>
+</html>
