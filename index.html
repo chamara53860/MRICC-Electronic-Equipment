@@ -4,132 +4,347 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MRICC Electronic Equipment Management System</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:#12345a;color:white;padding:20px;text-align:center}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f5f9;
+color:#1e293b;
+}
+
+header{
+background:#12345a;
+color:white;
+padding:20px;
+text-align:center;
+}
+
 header h2{margin:0 0 8px}
-.container{max-width:1100px;margin:20px auto;padding:15px}
-.card{background:white;padding:20px;margin-bottom:18px;border-radius:10px;box-shadow:0 2px 8px #0001}
-input,select,textarea,button{width:100%;padding:11px;margin:7px 0;border:1px solid #cbd5e1;border-radius:6px;font-size:15px}
-button{background:#155e9b;color:white;border:0;cursor:pointer;font-weight:bold}
+
+.container{
+max-width:1100px;
+margin:20px auto;
+padding:15px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:18px;
+border-radius:10px;
+box-shadow:0 2px 8px #0001;
+}
+
+input,select,textarea,button{
+width:100%;
+padding:11px;
+margin:7px 0;
+border:1px solid #cbd5e1;
+border-radius:6px;
+font-size:15px;
+}
+
+button{
+background:#155e9b;
+color:white;
+border:0;
+cursor:pointer;
+font-weight:bold;
+}
+
 button:hover{background:#0c416e}
 button:disabled{opacity:.6;cursor:not-allowed}
+
 .hidden{display:none!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-table{width:100%;border-collapse:collapse;margin-top:12px;background:white}
-th,td{padding:10px;border:1px solid #ddd;text-align:left;font-size:14px;vertical-align:middle}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:12px;
+background:white;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:left;
+font-size:14px;
+vertical-align:middle;
+}
+
 th{background:#e2e8f0}
 .tablewrap{overflow-x:auto}
-.status{padding:10px;background:#e0f2fe;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}
-.small{font-size:13px;color:#64748b}
+
+.status{
+padding:10px;
+background:#e0f2fe;
+border-radius:6px;
+margin:10px 0;
+overflow-wrap:anywhere;
+}
+
+.small{
+font-size:13px;
+color:#64748b;
+}
+
 h3{color:#12345a}
-.image-preview{width:180px;height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px;background:#f8fafc}
-.equipment-thumb{width:90px;height:80px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#f8fafc;cursor:pointer}
-.no-image{font-size:12px;color:#64748b}
-.image-modal{position:fixed;z-index:9999;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+
+.image-preview{
+width:180px;
+height:150px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:8px;
+background:#f8fafc;
+}
+
+.equipment-thumb{
+width:90px;
+height:80px;
+object-fit:contain;
+border:1px solid #ddd;
+border-radius:6px;
+background:#f8fafc;
+cursor:pointer;
+}
+
+.no-image{
+font-size:12px;
+color:#64748b;
+}
+
+.image-modal{
+position:fixed;
+z-index:9999;
+inset:0;
+background:rgba(0,0,0,.85);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
 .image-modal.hidden{display:none!important}
-.image-modal img{max-width:95%;max-height:85vh;object-fit:contain;background:white;border-radius:8px}
-.modal-close{position:absolute;top:15px;right:15px;width:auto;padding:10px 18px;background:#b91c1c;z-index:10000}
-@media print{header{background:white;color:black}button,input,select,textarea,.no-print{display:none!important}body{background:white}.card{box-shadow:none}.container{max-width:100%;margin:0;padding:0}}
+
+.image-modal img{
+max-width:95%;
+max-height:85vh;
+object-fit:contain;
+background:white;
+border-radius:8px;
+}
+
+.modal-close{
+position:absolute;
+top:15px;
+right:15px;
+width:auto;
+padding:10px 18px;
+background:#b91c1c;
+z-index:10000;
+}
+
+@media print{
+header{background:white;color:black}
+button,input,select,textarea,.no-print{display:none!important}
+body{background:white}
+.card{box-shadow:none}
+.container{max-width:100%;margin:0;padding:0}
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>MRICC Electronic Equipment</h2>
 <div>Equipment Management System</div>
 </header>
+
 <div class="container">
+
+<!-- LOGIN -->
 <div id="loginBox" class="card">
 <h3>System Login</h3>
-<input type="email" id="email" placeholder="Email Address" autocomplete="username">
-<input type="password" id="password" placeholder="Password" autocomplete="current-password">
-<button type="button" id="loginButton" onclick="login()">Login</button>
-<div id="loginMessage" class="status hidden" role="status" aria-live="polite"></div>
+<input type="email" id="email" placeholder="Email Address">
+<input type="password" id="password" placeholder="Password">
+<button id="loginButton" onclick="login()">Login</button>
+<div id="loginMessage" class="status hidden"></div>
 </div>
+
+<!-- MAIN SYSTEM -->
 <div id="mainBox" class="hidden">
+
 <div class="card no-print">
 <div class="grid">
 <div><strong id="userEmail"></strong></div>
-<div><button type="button" onclick="logout()">Logout</button></div>
+<div><button onclick="logout()">Logout</button></div>
 </div>
 </div>
+
+<!-- EXCEL UPLOAD -->
 <div class="card no-print">
 <h3>1. Upload Equipment Excel File</h3>
-<p class="small">Excel ගොනුවේ පළමු පේළියේ තීරු නාම ඇතුළත් කරන්න. Equipment ID, Equipment Name සහ Location යන තීරු භාවිතා කරන්න.</p>
+<p class="small">
+Excel ගොනුවේ පළමු පේළියේ තීරු නාම ඇතුළත් කරන්න.
+Equipment ID, Equipment Name සහ Location යන තීරු භාවිතා කරන්න.
+</p>
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
-<button type="button" id="excelUploadButton" onclick="importExcel()">Upload Excel Data</button>
+<button onclick="importExcel()">Upload Excel Data</button>
 <div id="uploadMessage" class="status hidden"></div>
 </div>
+
+<!-- EQUIPMENT IMAGE UPLOAD -->
 <div class="card no-print">
 <h3>2. Equipment Image Upload</h3>
+
 <label>Equipment ID</label>
 <input id="imageEquipmentId" placeholder="Enter Equipment ID">
+
 <label>Select Equipment Image</label>
 <input type="file" id="equipmentImage" accept="image/*" onchange="previewEquipmentImage()">
+
 <div id="imagePreviewBox" class="hidden" style="margin:12px 0">
 <p class="small">Image Preview</p>
 <img id="imagePreview" class="image-preview" alt="Equipment Image Preview">
 </div>
-<button type="button" id="imageUploadButton" onclick="uploadEquipmentImage()">Save Equipment Image</button>
+
+<button id="imageUploadButton" onclick="uploadEquipmentImage()">
+Save Equipment Image
+</button>
+
 <div id="imageMessage" class="status hidden"></div>
-<p class="small">එක් උපකරණයකට එක් ඡායාරූපයක් පමණි. ඡායාරූපය Firestore හි කුඩා ප්‍රමාණයකින් සුරැකේ. ඡායාරූපය ඇතුළත් කිරීමට පෙර Excel දත්ත Upload කර තිබිය යුතුය.</p>
+
+<p class="small">
+එක් උපකරණයකට එක් ඡායාරූපයක් පමණි.
+ඡායාරූපය Firestore හි කුඩා ප්‍රමාණයකින් සුරැකේ.
+ඡායාරූපය ඇතුළත් කිරීමට පෙර Excel දත්ත Upload කර තිබිය යුතුය.
+</p>
 </div>
+
+<!-- EQUIPMENT SEARCH -->
 <div class="card">
 <h3>3. Equipment Search</h3>
-<input id="searchInput" placeholder="Search Equipment ID / Name / Location" oninput="searchEquipment()">
+
+<input id="searchInput"
+placeholder="Search Equipment ID / Name / Location"
+oninput="searchEquipment()">
+
 <div id="equipmentCount" class="small"></div>
+
 <div class="tablewrap">
 <table>
-<thead><tr><th>Equipment ID</th><th>Image</th><th>Equipment Name</th><th>Location</th><th>Details</th></tr></thead>
+<thead>
+<tr>
+<th>Equipment ID</th>
+<th>Image</th>
+<th>Equipment Name</th>
+<th>Location</th>
+<th>Details</th>
+</tr>
+</thead>
 <tbody id="equipmentTable"></tbody>
 </table>
 </div>
 </div>
+
+<!-- PHYSICAL VERIFICATION -->
 <div class="card no-print">
 <h3>4. Physical Verification</h3>
+
 <input id="verifyId" placeholder="Equipment ID">
 <input id="verifier" placeholder="Name of Verifier">
-<select id="presence"><option value="">Select Presence</option><option value="Available">Available</option><option value="Not Available">Not Available</option></select>
-<select id="condition"><option value="">Select Condition</option><option value="Good">Good</option><option value="Repair Required">Repair Required</option><option value="Unserviceable">Unserviceable</option></select>
+
+<select id="presence">
+<option value="">Select Presence</option>
+<option value="Available">Available</option>
+<option value="Not Available">Not Available</option>
+</select>
+
+<select id="condition">
+<option value="">Select Condition</option>
+<option value="Good">Good</option>
+<option value="Repair Required">Repair Required</option>
+<option value="Unserviceable">Unserviceable</option>
+</select>
+
 <input id="cycle" placeholder="Verification Cycle">
 <textarea id="notes" placeholder="Remarks / Notes"></textarea>
-<button type="button" id="saveVerificationButton" onclick="saveVerification()">Save Verification</button>
+
+<button id="saveVerificationButton" onclick="saveVerification()">Save Verification</button>
 <div id="verifyMessage" class="status hidden"></div>
 </div>
+
+<!-- VERIFICATION HISTORY -->
 <div class="card">
 <h3>5. Verification History</h3>
+
 <div class="grid no-print">
-<div><button type="button" onclick="loadHistory()">Refresh History</button></div>
-<div><button type="button" onclick="downloadPDF()">Download PDF / Print</button></div>
-<div><button type="button" onclick="downloadExcel()">Download Excel</button></div>
-<div><button type="button" onclick="window.print()">Print Report</button></div>
+<div><button onclick="loadHistory()">Refresh History</button></div>
+<div><button onclick="downloadPDF()">Download PDF / Print</button></div>
+<div><button onclick="downloadExcel()">Download Excel</button></div>
+<div><button onclick="window.print()">Print Report</button></div>
 </div>
+
 <div class="no-print">
-<label>Search Date</label><input type="date" id="searchDate">
-<label>Equipment ID</label><input type="text" id="searchEquipment" placeholder="Equipment ID">
-<label>Verifier Name</label><input type="text" id="searchVerifier" placeholder="Verifier Name">
-<button type="button" onclick="searchHistory()">Search History</button>
-<button type="button" onclick="loadHistory()">Show All</button>
+<label>Search Date</label>
+<input type="date" id="searchDate">
+
+<label>Equipment ID</label>
+<input type="text" id="searchEquipment" placeholder="Equipment ID">
+
+<label>Verifier Name</label>
+<input type="text" id="searchVerifier" placeholder="Verifier Name">
+
+<button onclick="searchHistory()">Search History</button>
+<button onclick="loadHistory()">Show All</button>
 </div>
+
 <div class="tablewrap">
 <table id="historyReport">
-<thead><tr><th>Date</th><th>Equipment ID</th><th>Verifier</th><th>Presence</th><th>Condition</th><th>Cycle</th><th>Notes</th></tr></thead>
+<thead>
+<tr>
+<th>Date</th>
+<th>Equipment ID</th>
+<th>Verifier</th>
+<th>Presence</th>
+<th>Condition</th>
+<th>Cycle</th>
+<th>Notes</th>
+</tr>
+</thead>
 <tbody id="historyTable"></tbody>
 </table>
 </div>
 </div>
+
 </div>
 </div>
+
+<!-- IMAGE VIEW MODAL -->
 <div id="imageModal" class="image-modal hidden" onclick="closeImageModal()">
 <button type="button" class="modal-close" onclick="closeImageModal()">Close</button>
 <img id="modalImage" src="" alt="Equipment Image" onclick="event.stopPropagation()">
 </div>
+
+<!-- FIREBASE LIBRARIES -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <script>
+
 // FIREBASE CONFIGURATION
 const firebaseConfig = {
 apiKey: "AIzaSyCOCcqHVCBbCInF5lQQRdtOfVGkDhr5ius",
@@ -140,553 +355,837 @@ messagingSenderId: "1066001298355",
 appId: "1:1066001298355:web:044725d103cf2a656ad1c6"
 };
 
-let auth = null;
-let db = null;
-let firebaseReady = false;
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
 let equipmentData = [];
 let historyData = [];
 
-function showMessage(element,message){
-    if(!element) return;
-    element.textContent = message;
-    element.classList.remove("hidden");
-}
-
-function escapeHTML(value){
-    return String(value || "").replace(/[&<>"']/g,char=>({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    }[char]));
-}
-
-// Initialize Firebase without stopping the rest of the page if the SDK fails.
-try {
-    if (typeof firebase === "undefined") {
-        throw new Error("Firebase library could not be loaded. Check your internet connection or Firebase script URLs.");
-    }
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
-    auth = firebase.auth();
-    db = firebase.firestore();
-    firebaseReady = true;
-    console.log("Firebase initialized successfully.");
-} catch (error) {
-    console.error("Firebase Initialization Error:", error);
-    window.addEventListener("DOMContentLoaded", function() {
-        showMessage(
-            document.getElementById("loginMessage"),
-            "Firebase initialization failed: " + (error.message || error)
-        );
-    });
-}
 
 // LOGIN
 async function login(){
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const msg = document.getElementById("loginMessage");
-    const btn = document.getElementById("loginButton");
 
-    if(!email || !password){
-        showMessage(msg,"Please enter Email and Password.");
-        return;
-    }
-    if(!firebaseReady || !auth){
-        showMessage(msg,"Firebase is not ready. Refresh the page and try again. If this message remains, check the Firebase connection.");
-        return;
-    }
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const msg = document.getElementById("loginMessage");
+const btn = document.getElementById("loginButton");
 
-    btn.disabled = true;
-    btn.textContent = "Logging in...";
-    showMessage(msg,"Connecting to Firebase...");
-
-    try {
-        const result = await auth.signInWithEmailAndPassword(email,password);
-        console.log("Login Successful:", result.user && result.user.email);
-        showMessage(msg,"Login Successful.");
-    } catch(error) {
-        console.error("Login Error:",error);
-        showMessage(msg,"Login Error: " + (error.code || "") + " - " + (error.message || "Unknown error"));
-    } finally {
-        btn.disabled = false;
-        btn.textContent = "Login";
-    }
+if(!email || !password){
+showMessage(msg,"Please enter Email and Password.");
+return;
 }
+
+btn.disabled = true;
+showMessage(msg,"Logging in...");
+
+try{
+
+await auth.signInWithEmailAndPassword(email,password);
+showMessage(msg,"Login Successful");
+
+}catch(error){
+
+console.error("Login Error:",error);
+showMessage(msg,error.code + " : " + error.message);
+
+}finally{
+
+btn.disabled = false;
+
+}
+
+}
+
 
 // LOGOUT
 async function logout(){
-    if(!auth){alert("Firebase is not connected.");return;}
-    try{
-        await auth.signOut();
-    }catch(error){
-        alert("Logout Error: " + error.message);
-    }
+
+try{
+await auth.signOut();
+}catch(error){
+alert("Logout Error: " + error.message);
 }
 
-// LOGIN STATUS
-if(firebaseReady && auth){
-    auth.onAuthStateChanged(user=>{
-        if(user){
-            document.getElementById("loginBox").classList.add("hidden");
-            document.getElementById("mainBox").classList.remove("hidden");
-            document.getElementById("userEmail").textContent = user.email || "";
-            loadEquipment();
-            loadHistory();
-        }else{
-            document.getElementById("loginBox").classList.remove("hidden");
-            document.getElementById("mainBox").classList.add("hidden");
-            equipmentData = [];
-            historyData = [];
-            closeImageModal();
-        }
-    }, error => {
-        console.error("Authentication state error:",error);
-        showMessage(document.getElementById("loginMessage"),"Authentication Error: " + error.message);
-    });
 }
+
+
+// LOGIN STATUS
+auth.onAuthStateChanged(user=>{
+
+if(user){
+
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("mainBox").classList.remove("hidden");
+document.getElementById("userEmail").textContent = user.email || "";
+
+loadEquipment();
+loadHistory();
+
+}else{
+
+document.getElementById("loginBox").classList.remove("hidden");
+document.getElementById("mainBox").classList.add("hidden");
+
+equipmentData = [];
+historyData = [];
+
+closeImageModal();
+
+}
+
+});
+
 
 // EXCEL IMPORT
 async function importExcel(){
-    const file = document.getElementById("excelFile").files[0];
-    const msg = document.getElementById("uploadMessage");
-    const btn = document.getElementById("excelUploadButton");
-    if(!file){showMessage(msg,"Please select an Excel file.");return;}
-    if(!auth || !auth.currentUser){showMessage(msg,"Please login again.");return;}
-    if(typeof XLSX === "undefined"){showMessage(msg,"Excel library could not be loaded. Check your internet connection.");return;}
 
-    btn.disabled = true;
-    try{
-        showMessage(msg,"Reading Excel file...");
-        const data = await file.arrayBuffer();
-        const workbook = XLSX.read(data,{type:"array"});
-        if(!workbook.SheetNames.length) throw new Error("No worksheet found in Excel file.");
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet,{defval:"",raw:true});
-        if(!rows.length) throw new Error("Excel file is empty or its header row is missing.");
+const file = document.getElementById("excelFile").files[0];
+const msg = document.getElementById("uploadMessage");
 
-        let batch = db.batch();
-        let batchCount = 0;
-        let total = 0;
-        let skipped = 0;
-
-        for(let i=0;i<rows.length;i++){
-            const row = rows[i];
-            const normalized = {};
-            Object.keys(row).forEach(key=>{
-                const normalizedKey = String(key).trim().toLowerCase().replace(/[\s_-]+/g,"");
-                normalized[normalizedKey] = row[key];
-            });
-
-            const rawId = normalized["equipmentid"] ?? normalized["id"] ??
-                normalized["serialnumber"] ?? normalized["assetid"] ?? "";
-            const equipmentId = String(rawId).trim().replace(/[‐‑‒–—−]/g,"-");
-            if(!equipmentId){skipped++;continue;}
-
-            const name = String(normalized["equipmentname"] ?? normalized["name"] ??
-                normalized["description"] ?? "").trim();
-            const location = String(normalized["location"] ?? normalized["department"] ??
-                normalized["section"] ?? "").trim();
-
-            const ref = db.collection("equipment").doc(equipmentId);
-            batch.set(ref,{
-                equipmentId:equipmentId,
-                name:name,
-                location:location,
-                details:row,
-                updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-            },{merge:true});
-
-            batchCount++;
-            total++;
-            if(batchCount === 450){
-                await batch.commit();
-                batch = db.batch();
-                batchCount = 0;
-            }
-        }
-        if(batchCount > 0) await batch.commit();
-
-        showMessage(msg,"Successfully uploaded " + total + " equipment records. Skipped empty ID rows: " + skipped + ".");
-        document.getElementById("excelFile").value = "";
-        await loadEquipment();
-    }catch(error){
-        console.error("Excel Upload Error:",error);
-        showMessage(msg,"Upload Error: " + (error.message || error));
-    }finally{
-        btn.disabled = false;
-    }
+if(!file){
+showMessage(msg,"Please select an Excel file.");
+return;
 }
+
+try{
+
+const data = await file.arrayBuffer();
+const workbook = XLSX.read(data);
+const sheet = workbook.Sheets[workbook.SheetNames[0]];
+const rows = XLSX.utils.sheet_to_json(sheet);
+
+if(!rows.length){
+throw new Error("Excel file is empty.");
+}
+
+let batch = db.batch();
+let count = 0;
+let total = 0;
+
+for(const row of rows){
+
+const normalized = {};
+
+Object.keys(row).forEach(key=>{
+normalized[key.trim().toLowerCase()] = row[key];
+});
+
+const equipmentId = String(
+normalized["equipment id"] ||
+normalized["equipmentid"] ||
+normalized["id"] ||
+normalized["serial number"] ||
+""
+).trim();
+
+const name = String(
+normalized["equipment name"] ||
+normalized["name"] ||
+normalized["description"] ||
+""
+).trim();
+
+const location = String(
+normalized["location"] ||
+normalized["department"] ||
+normalized["section"] ||
+""
+).trim();
+
+if(!equipmentId) continue;
+
+const ref = db.collection("equipment").doc(equipmentId);
+
+batch.set(ref,{
+equipmentId:equipmentId,
+name:name,
+location:location,
+details:row,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+},{merge:true});
+
+count++;
+total++;
+
+if(count === 400){
+await batch.commit();
+batch = db.batch();
+count = 0;
+}
+
+}
+
+if(count > 0){
+await batch.commit();
+}
+
+showMessage(msg,"Successfully uploaded " + total + " equipment records.");
+
+document.getElementById("excelFile").value = "";
+loadEquipment();
+
+}catch(error){
+
+console.error(error);
+showMessage(msg,"Upload Error: " + error.message);
+
+}
+
+}
+
 
 // LOAD EQUIPMENT
 async function loadEquipment(){
-    if(!db) return;
-    const table = document.getElementById("equipmentTable");
-    table.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
-    try{
-        const snapshot = await db.collection("equipment").get();
-        equipmentData = [];
-        snapshot.forEach(doc=>{
-            const item = doc.data();
-            equipmentData.push({...item,equipmentId:item.equipmentId || doc.id});
-        });
-        searchEquipment();
-    }catch(error){
-        console.error("Load Equipment Error:",error);
-        table.innerHTML = "<tr><td colspan='5'>Error: " + escapeHTML(error.message) + "</td></tr>";
-    }
+
+const table = document.getElementById("equipmentTable");
+table.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+
+try{
+
+const snapshot = await db.collection("equipment").get();
+equipmentData = [];
+
+snapshot.forEach(doc=>{
+
+const item = doc.data();
+
+equipmentData.push({
+...item,
+equipmentId:item.equipmentId || doc.id
+});
+
+});
+
+searchEquipment();
+
+}catch(error){
+
+console.error(error);
+
+table.innerHTML = "<tr><td colspan='5'>Error: " +
+escapeHTML(error.message) + "</td></tr>";
+
 }
+
+}
+
 
 // SEARCH EQUIPMENT
 function searchEquipment(){
-    const query = document.getElementById("searchInput").value.toLowerCase().trim();
-    const table = document.getElementById("equipmentTable");
-    const filtered = equipmentData.filter(item=>[
-        item.equipmentId,item.name,item.location
-    ].some(value=>String(value || "").toLowerCase().includes(query)));
 
-    document.getElementById("equipmentCount").textContent = "Total equipment records: " + filtered.length;
-    table.innerHTML = "";
+const query = document.getElementById("searchInput").value.toLowerCase().trim();
+const table = document.getElementById("equipmentTable");
 
-    filtered.forEach(item=>{
-        const tr = document.createElement("tr");
-        const id = document.createElement("td");
-        id.textContent = item.equipmentId || "";
-        tr.appendChild(id);
+const filtered = equipmentData.filter(item=>{
 
-        const imageCell = document.createElement("td");
-        const imageSource = item.imageData || item.imageUrl || "";
-        if(imageSource){
-            const img = document.createElement("img");
-            img.src = imageSource;
-            img.alt = item.name || "Equipment Image";
-            img.className = "equipment-thumb";
-            img.onclick = ()=>openImageModal(imageSource);
-            img.onerror = ()=>{imageCell.textContent = "Image unavailable";};
-            imageCell.appendChild(img);
-        }else{
-            const noImage = document.createElement("span");
-            noImage.className = "no-image";
-            noImage.textContent = "No Image";
-            imageCell.appendChild(noImage);
-        }
-        tr.appendChild(imageCell);
+return [
+item.equipmentId,
+item.name,
+item.location
+].some(value=>String(value || "").toLowerCase().includes(query));
 
-        const name = document.createElement("td");
-        name.textContent = item.name || "";
-        tr.appendChild(name);
+});
 
-        const location = document.createElement("td");
-        location.textContent = item.location || "";
-        tr.appendChild(location);
+document.getElementById("equipmentCount").textContent =
+"Total equipment records: " + filtered.length;
 
-        const details = document.createElement("td");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = "Select";
-        btn.onclick = ()=>{
-            document.getElementById("verifyId").value = item.equipmentId || "";
-            document.getElementById("verifyId").scrollIntoView({behavior:"smooth"});
-        };
-        details.appendChild(btn);
-        tr.appendChild(details);
-        table.appendChild(tr);
-    });
+table.innerHTML = "";
 
-    if(filtered.length === 0) table.innerHTML = "<tr><td colspan='5'>No equipment records found.</td></tr>";
+filtered.forEach(item=>{
+
+const tr = document.createElement("tr");
+
+const id = document.createElement("td");
+id.textContent = item.equipmentId || "";
+tr.appendChild(id);
+
+const imageCell = document.createElement("td");
+const imageSource = item.imageData || item.imageUrl || "";
+
+if(imageSource){
+
+const img = document.createElement("img");
+img.src = imageSource;
+img.alt = item.name || "Equipment Image";
+img.className = "equipment-thumb";
+
+img.onclick = ()=>{
+openImageModal(imageSource);
+};
+
+img.onerror = ()=>{
+imageCell.textContent = "Image unavailable";
+};
+
+imageCell.appendChild(img);
+
+}else{
+
+const noImage = document.createElement("span");
+noImage.className = "no-image";
+noImage.textContent = "No Image";
+imageCell.appendChild(noImage);
+
 }
+
+tr.appendChild(imageCell);
+
+const name = document.createElement("td");
+name.textContent = item.name || "";
+tr.appendChild(name);
+
+const location = document.createElement("td");
+location.textContent = item.location || "";
+tr.appendChild(location);
+
+const details = document.createElement("td");
+const btn = document.createElement("button");
+btn.textContent = "Select";
+
+btn.onclick = ()=>{
+
+document.getElementById("verifyId").value = item.equipmentId || "";
+
+document.getElementById("verifyId")
+.scrollIntoView({behavior:"smooth"});
+
+};
+
+details.appendChild(btn);
+tr.appendChild(details);
+
+table.appendChild(tr);
+
+});
+
+if(filtered.length === 0){
+table.innerHTML = "<tr><td colspan='5'>No equipment records found.</td></tr>";
+}
+
+}
+
 
 // IMAGE PREVIEW
 function previewEquipmentImage(){
-    const file = document.getElementById("equipmentImage").files[0];
-    const preview = document.getElementById("imagePreview");
-    const box = document.getElementById("imagePreviewBox");
-    if(!file){box.classList.add("hidden");return;}
-    if(!file.type.startsWith("image/")){
-        alert("Please select an image file.");
-        document.getElementById("equipmentImage").value = "";
-        box.classList.add("hidden");
-        return;
-    }
-    if(file.size > 10 * 1024 * 1024){
-        alert("Please select an image smaller than 10 MB.");
-        document.getElementById("equipmentImage").value = "";
-        box.classList.add("hidden");
-        return;
-    }
-    preview.src = URL.createObjectURL(file);
-    box.classList.remove("hidden");
+
+const file = document.getElementById("equipmentImage").files[0];
+const preview = document.getElementById("imagePreview");
+const box = document.getElementById("imagePreviewBox");
+
+if(!file){
+box.classList.add("hidden");
+return;
 }
+
+if(!file.type.startsWith("image/")){
+alert("Please select an image file.");
+document.getElementById("equipmentImage").value = "";
+box.classList.add("hidden");
+return;
+}
+
+if(file.size > 10 * 1024 * 1024){
+alert("Please select an image smaller than 10 MB.");
+document.getElementById("equipmentImage").value = "";
+box.classList.add("hidden");
+return;
+}
+
+preview.src = URL.createObjectURL(file);
+box.classList.remove("hidden");
+
+}
+
 
 // COMPRESS IMAGE FOR FIRESTORE
 function compressImage(file){
-    return new Promise((resolve,reject)=>{
-        const img = new Image();
-        const objectUrl = URL.createObjectURL(file);
-        img.onload = ()=>{
-            let width = img.width, height = img.height;
-            const maxDimension = 900;
-            if(width > maxDimension || height > maxDimension){
-                const scale = Math.min(maxDimension / width,maxDimension / height);
-                width = Math.round(width * scale);
-                height = Math.round(height * scale);
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            if(!ctx){
-                URL.revokeObjectURL(objectUrl);
-                reject(new Error("Cannot process image."));
-                return;
-            }
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0,0,width,height);
-            ctx.drawImage(img,0,0,width,height);
-            let quality = 0.75;
-            let imageData = canvas.toDataURL("image/jpeg",quality);
-            while(imageData.length > 550000 && quality > 0.25){
-                quality -= 0.10;
-                imageData = canvas.toDataURL("image/jpeg",quality);
-            }
-            if(imageData.length > 550000){
-                canvas.width = Math.round(width * 0.7);
-                canvas.height = Math.round(height * 0.7);
-                ctx.drawImage(img,0,0,canvas.width,canvas.height);
-                imageData = canvas.toDataURL("image/jpeg",0.45);
-            }
-            URL.revokeObjectURL(objectUrl);
-            if(imageData.length > 550000){
-                reject(new Error("Image is still too large. Please select a smaller image."));
-                return;
-            }
-            resolve(imageData);
-        };
-        img.onerror = ()=>{
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error("Could not read the selected image."));
-        };
-        img.src = objectUrl;
-    });
+
+return new Promise((resolve,reject)=>{
+
+const img = new Image();
+const objectUrl = URL.createObjectURL(file);
+
+img.onload = ()=>{
+
+let width = img.width;
+let height = img.height;
+
+const maxDimension = 900;
+
+if(width > maxDimension || height > maxDimension){
+
+const scale = Math.min(
+maxDimension / width,
+maxDimension / height
+);
+
+width = Math.round(width * scale);
+height = Math.round(height * scale);
+
 }
+
+const canvas = document.createElement("canvas");
+canvas.width = width;
+canvas.height = height;
+
+const ctx = canvas.getContext("2d");
+
+if(!ctx){
+URL.revokeObjectURL(objectUrl);
+reject(new Error("Cannot process image."));
+return;
+}
+
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0,0,width,height);
+ctx.drawImage(img,0,0,width,height);
+
+let quality = 0.75;
+let imageData = canvas.toDataURL("image/jpeg",quality);
+
+while(imageData.length > 550000 && quality > 0.25){
+
+quality -= 0.10;
+imageData = canvas.toDataURL("image/jpeg",quality);
+
+}
+
+if(imageData.length > 550000){
+
+canvas.width = Math.round(width * 0.7);
+canvas.height = Math.round(height * 0.7);
+
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+imageData = canvas.toDataURL("image/jpeg",0.45);
+
+}
+
+URL.revokeObjectURL(objectUrl);
+
+if(imageData.length > 550000){
+reject(new Error("Image is still too large. Please select a smaller image."));
+return;
+}
+
+resolve(imageData);
+
+};
+
+img.onerror = ()=>{
+
+URL.revokeObjectURL(objectUrl);
+reject(new Error("Could not read the selected image."));
+
+};
+
+img.src = objectUrl;
+
+});
+
+}
+
 
 // SAVE EQUIPMENT IMAGE TO FIRESTORE
 async function uploadEquipmentImage(){
-    const equipmentId = document.getElementById("imageEquipmentId").value.trim();
-    const file = document.getElementById("equipmentImage").files[0];
-    const msg = document.getElementById("imageMessage");
-    const btn = document.getElementById("imageUploadButton");
 
-    if(!equipmentId || !file){
-        showMessage(msg,"Please enter Equipment ID and select an image.");
-        return;
-    }
-    if(!auth || !auth.currentUser){
-        showMessage(msg,"Please login again.");
-        return;
-    }
+const equipmentId = document.getElementById("imageEquipmentId").value.trim();
+const file = document.getElementById("equipmentImage").files[0];
 
-    btn.disabled = true;
-    try{
-        showMessage(msg,"Checking equipment record...");
-        const equipmentRef = db.collection("equipment").doc(equipmentId);
-        const equipmentDoc = await equipmentRef.get();
-        if(!equipmentDoc.exists){
-            showMessage(msg,"Equipment ID not found. Upload the equipment Excel file first.");
-            return;
-        }
-        showMessage(msg,"Compressing image...");
-        const imageData = await compressImage(file);
-        showMessage(msg,"Saving image to database...");
-        await equipmentRef.update({
-            imageData:imageData,
-            imageType:"image/jpeg",
-            imageUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
-        });
-        showMessage(msg,"Equipment image saved successfully!");
-        document.getElementById("equipmentImage").value = "";
-        document.getElementById("imagePreviewBox").classList.add("hidden");
-        document.getElementById("imagePreview").src = "";
-        document.getElementById("imageEquipmentId").value = "";
-        await loadEquipment();
-    }catch(error){
-        console.error("Image Save Error:",error);
-        showMessage(msg,"Image Save Error: " + error.message);
-    }finally{
-        btn.disabled = false;
-    }
+const msg = document.getElementById("imageMessage");
+const btn = document.getElementById("imageUploadButton");
+
+if(!equipmentId || !file){
+showMessage(msg,"Please enter Equipment ID and select an image.");
+return;
 }
 
-// OPEN / CLOSE IMAGE
-function openImageModal(url){
-    document.getElementById("modalImage").src = url;
-    document.getElementById("imageModal").classList.remove("hidden");
+if(!auth.currentUser){
+showMessage(msg,"Please login again.");
+return;
 }
-function closeImageModal(){
-    document.getElementById("imageModal").classList.add("hidden");
-    document.getElementById("modalImage").src = "";
+
+btn.disabled = true;
+
+try{
+
+showMessage(msg,"Checking equipment record...");
+
+const equipmentRef = db.collection("equipment").doc(equipmentId);
+const equipmentDoc = await equipmentRef.get();
+
+if(!equipmentDoc.exists){
+showMessage(msg,"Equipment ID not found. Upload the equipment Excel file first.");
+return;
 }
-document.addEventListener("keydown",function(event){
-    if(event.key === "Escape") closeImageModal();
+
+showMessage(msg,"Compressing image...");
+
+const imageData = await compressImage(file);
+
+showMessage(msg,"Saving image to database...");
+
+await equipmentRef.update({
+
+imageData:imageData,
+imageType:"image/jpeg",
+imageUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+
 });
+
+showMessage(msg,"Equipment image saved successfully!");
+
+document.getElementById("equipmentImage").value = "";
+document.getElementById("imagePreviewBox").classList.add("hidden");
+document.getElementById("imagePreview").src = "";
+document.getElementById("imageEquipmentId").value = "";
+
+await loadEquipment();
+
+}catch(error){
+
+console.error("Image Save Error:",error);
+showMessage(msg,"Image Save Error: " + error.message);
+
+}finally{
+
+btn.disabled = false;
+
+}
+
+}
+
+
+// OPEN IMAGE
+function openImageModal(url){
+
+const modal = document.getElementById("imageModal");
+const image = document.getElementById("modalImage");
+
+image.src = url;
+modal.classList.remove("hidden");
+
+}
+
+
+// CLOSE IMAGE
+function closeImageModal(){
+
+const modal = document.getElementById("imageModal");
+const image = document.getElementById("modalImage");
+
+modal.classList.add("hidden");
+image.src = "";
+
+}
+
+
+// CLOSE IMAGE USING ESCAPE KEY
+document.addEventListener("keydown",function(event){
+
+if(event.key === "Escape"){
+closeImageModal();
+}
+
+});
+
 
 // SAVE VERIFICATION
 async function saveVerification(){
-    const equipmentId = document.getElementById("verifyId").value.trim();
-    const verifier = document.getElementById("verifier").value.trim();
-    const presence = document.getElementById("presence").value;
-    const condition = document.getElementById("condition").value;
-    const cycle = document.getElementById("cycle").value.trim();
-    const notes = document.getElementById("notes").value.trim();
-    const msg = document.getElementById("verifyMessage");
-    const btn = document.getElementById("saveVerificationButton");
 
-    if(!equipmentId || !verifier || !presence || !condition){
-        showMessage(msg,"Please fill Equipment ID, Verifier, Presence and Condition.");
-        return;
-    }
-    if(!auth || !auth.currentUser){
-        showMessage(msg,"Please login again.");
-        return;
-    }
+const equipmentId = document.getElementById("verifyId").value.trim();
+const verifier = document.getElementById("verifier").value.trim();
+const presence = document.getElementById("presence").value;
+const condition = document.getElementById("condition").value;
+const cycle = document.getElementById("cycle").value.trim();
+const notes = document.getElementById("notes").value.trim();
 
-    btn.disabled = true;
-    try{
-        const verificationId = db.collection("verifications").doc().id;
-        const verificationData = {
-            date:new Date().toLocaleDateString("en-CA"),
-            equipmentId:equipmentId,
-            verifier:verifier,
-            presence:presence,
-            condition:condition,
-            cycle:cycle,
-            notes:notes,
-            createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-            user:auth.currentUser.email
-        };
-        const privateRef = db.collection("verifications").doc(verificationId);
-        const publicRef = db.collection("public_verifications").doc(verificationId);
-        const batch = db.batch();
-        batch.set(privateRef,verificationData);
-        batch.set(publicRef,{
-            date:verificationData.date,
-            equipmentId:equipmentId,
-            verifier:verifier,
-            presence:presence,
-            condition:condition,
-            cycle:cycle,
-            notes:notes,
-            createdAt:firebase.firestore.FieldValue.serverTimestamp()
-        });
-        await batch.commit();
+const msg = document.getElementById("verifyMessage");
+const btn = document.getElementById("saveVerificationButton");
 
-        showMessage(msg,"Verification saved successfully.");
-        document.getElementById("verifyId").value = "";
-        document.getElementById("verifier").value = "";
-        document.getElementById("presence").value = "";
-        document.getElementById("condition").value = "";
-        document.getElementById("cycle").value = "";
-        document.getElementById("notes").value = "";
-        await loadHistory();
-    }catch(error){
-        console.error("Verification Save Error:",error);
-        showMessage(msg,"Save Error: " + error.code + " : " + error.message);
-    }finally{
-        btn.disabled = false;
-    }
+if(!equipmentId || !verifier || !presence || !condition){
+showMessage(msg,"Please fill Equipment ID, Verifier, Presence and Condition.");
+return;
 }
+
+if(!auth.currentUser){
+showMessage(msg,"Please login again.");
+return;
+}
+
+btn.disabled = true;
+
+try{
+
+const verificationId = db.collection("verifications").doc().id;
+
+const verificationData = {
+date:new Date().toLocaleDateString("en-CA"),
+equipmentId:equipmentId,
+verifier:verifier,
+presence:presence,
+condition:condition,
+cycle:cycle,
+notes:notes,
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+user:auth.currentUser.email
+};
+
+const privateRef = db.collection("verifications").doc(verificationId);
+const publicRef = db.collection("public_verifications").doc(verificationId);
+
+const batch = db.batch();
+
+batch.set(privateRef,verificationData);
+
+batch.set(publicRef,{
+date:verificationData.date,
+equipmentId:equipmentId,
+verifier:verifier,
+presence:presence,
+condition:condition,
+cycle:cycle,
+notes:notes,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await batch.commit();
+
+showMessage(msg,"Verification saved successfully.");
+
+document.getElementById("verifyId").value = "";
+document.getElementById("verifier").value = "";
+document.getElementById("presence").value = "";
+document.getElementById("condition").value = "";
+document.getElementById("cycle").value = "";
+document.getElementById("notes").value = "";
+
+await loadHistory();
+
+}catch(error){
+
+console.error("Verification Save Error:",error);
+showMessage(msg,"Save Error: " + error.code + " : " + error.message);
+
+}finally{
+
+btn.disabled = false;
+
+}
+
+}
+
 
 // LOAD HISTORY
 async function loadHistory(){
-    if(!db) return;
-    const table = document.getElementById("historyTable");
-    table.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
-    try{
-        const snapshot = await db.collection("verifications").orderBy("createdAt","desc").limit(500).get();
-        historyData = [];
-        snapshot.forEach(doc=>historyData.push(doc.data()));
-        displayHistory(historyData);
-    }catch(error){
-        console.error("Load History Error:",error);
-        table.innerHTML = "<tr><td colspan='7'>History Error: " + escapeHTML(error.message) + "</td></tr>";
-    }
+
+const table = document.getElementById("historyTable");
+table.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
+
+try{
+
+const snapshot = await db.collection("verifications")
+.orderBy("createdAt","desc")
+.limit(500)
+.get();
+
+historyData = [];
+
+snapshot.forEach(doc=>{
+historyData.push(doc.data());
+});
+
+displayHistory(historyData);
+
+}catch(error){
+
+console.error(error);
+
+table.innerHTML = "<tr><td colspan='7'>History Error: " +
+escapeHTML(error.message) + "</td></tr>";
+
 }
+
+}
+
 
 // DISPLAY HISTORY
 function displayHistory(records){
-    const table = document.getElementById("historyTable");
-    table.innerHTML = "";
-    records.forEach(x=>{
-        const tr = document.createElement("tr");
-        [x.date,x.equipmentId,x.verifier,x.presence,x.condition,x.cycle,x.notes].forEach(value=>{
-            const td = document.createElement("td");
-            td.textContent = value || "";
-            tr.appendChild(td);
-        });
-        table.appendChild(tr);
-    });
-    if(records.length === 0) table.innerHTML = "<tr><td colspan='7'>No verification records found.</td></tr>";
+
+const table = document.getElementById("historyTable");
+table.innerHTML = "";
+
+records.forEach(x=>{
+
+const tr = document.createElement("tr");
+
+[
+x.date,
+x.equipmentId,
+x.verifier,
+x.presence,
+x.condition,
+x.cycle,
+x.notes
+].forEach(value=>{
+
+const td = document.createElement("td");
+td.textContent = value || "";
+tr.appendChild(td);
+
+});
+
+table.appendChild(tr);
+
+});
+
+if(records.length === 0){
+table.innerHTML = "<tr><td colspan='7'>No verification records found.</td></tr>";
 }
+
+}
+
 
 // SEARCH HISTORY
 function searchHistory(){
-    const date = document.getElementById("searchDate").value;
-    const equipment = document.getElementById("searchEquipment").value.trim().toLowerCase();
-    const verifier = document.getElementById("searchVerifier").value.trim().toLowerCase();
-    const filtered = historyData.filter(x=>{
-        if(date && x.date !== date) return false;
-        if(equipment && !String(x.equipmentId || "").toLowerCase().includes(equipment)) return false;
-        if(verifier && !String(x.verifier || "").toLowerCase().includes(verifier)) return false;
-        return true;
-    });
-    displayHistory(filtered);
+
+const date = document.getElementById("searchDate").value;
+const equipment = document.getElementById("searchEquipment").value.trim().toLowerCase();
+const verifier = document.getElementById("searchVerifier").value.trim().toLowerCase();
+
+const filtered = historyData.filter(x=>{
+
+if(date && x.date !== date) return false;
+
+if(equipment &&
+!String(x.equipmentId || "").toLowerCase().includes(equipment)) return false;
+
+if(verifier &&
+!String(x.verifier || "").toLowerCase().includes(verifier)) return false;
+
+return true;
+
+});
+
+displayHistory(filtered);
+
 }
+
 
 // DOWNLOAD PDF / PRINT
 function downloadPDF(){
-    const table = document.getElementById("historyTable");
-    if(!table || table.rows.length === 0 || (table.rows.length === 1 && table.rows[0].cells.length === 1)){
-        alert("No verification records available.");
-        return;
-    }
-    const printWindow = window.open("","_blank");
-    if(!printWindow){
-        alert("Please allow pop-ups to download the report.");
-        return;
-    }
-    const report = document.getElementById("historyReport").outerHTML;
-    printWindow.document.write(<!DOCTYPE html><html><head><title>MRICC Verification Report</title><style>body{font-family:Arial;padding:20px}h2{text-align:center;color:#12345a}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:left}th{background:#dbeafe}</style></head><body><h2>MRICC Electronic Equipment Management System</h2><h3>Physical Verification Report</h3>${report}</body></html>);
-    printWindow.document.close();
-    printWindow.onload = ()=>{printWindow.print();};
+
+const table = document.getElementById("historyTable");
+
+if(!table || table.rows.length === 0 ||
+(table.rows.length === 1 && table.rows[0].cells.length === 1)){
+
+alert("No verification records available.");
+return;
+
 }
+
+const printWindow = window.open("","_blank");
+
+if(!printWindow){
+alert("Please allow pop-ups to download the report.");
+return;
+}
+
+const report = document.getElementById("historyReport").outerHTML;
+
+printWindow.document.write(`
+<!DOCTYPE html>
+<html>
+<head>
+<title>MRICC Verification Report</title>
+<style>
+body{font-family:Arial;padding:20px}
+h2{text-align:center;color:#12345a}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #333;padding:8px;text-align:left}
+th{background:#dbeafe}
+</style>
+</head>
+<body>
+<h2>MRICC Electronic Equipment Management System</h2>
+<h3>Physical Verification Report</h3>
+${report}
+</body>
+</html>
+`);
+
+printWindow.document.close();
+printWindow.onload = ()=>{printWindow.print();};
+
+}
+
 
 // DOWNLOAD EXCEL
 function downloadExcel(){
-    if(historyData.length === 0){
-        alert("No verification records available.");
-        return;
-    }
-    if(typeof XLSX === "undefined"){
-        alert("Excel library could not be loaded.");
-        return;
-    }
-    try{
-        const rows = historyData.map(x=>({
-            "Date":x.date || "",
-            "Equipment ID":x.equipmentId || "",
-            "Verifier":x.verifier || "",
-            "Presence":x.presence || "",
-            "Condition":x.condition || "",
-            "Cycle":x.cycle || "",
-            "Notes":x.notes || ""
-        }));
-        const worksheet = XLSX.utils.json_to_sheet(rows);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook,worksheet,"Verification History");
-        XLSX.writeFile(workbook,"MRICC_Verification_Report.xlsx");
-    }catch(error){
-        alert("Excel Error: " + error.message);
-    }
+
+if(historyData.length === 0){
+alert("No verification records available.");
+return;
 }
+
+try{
+
+const rows = historyData.map(x=>({
+
+"Date":x.date || "",
+"Equipment ID":x.equipmentId || "",
+"Verifier":x.verifier || "",
+"Presence":x.presence || "",
+"Condition":x.condition || "",
+"Cycle":x.cycle || "",
+"Notes":x.notes || ""
+
+}));
+
+const worksheet = XLSX.utils.json_to_sheet(rows);
+const workbook = XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(workbook,worksheet,"Verification History");
+
+XLSX.writeFile(workbook,"MRICC_Verification_Report.xlsx");
+
+}catch(error){
+
+alert("Excel Error: " + error.message);
+
+}
+
+}
+
+
+// MESSAGE
+function showMessage(element,message){
+
+element.textContent = message;
+element.classList.remove("hidden");
+
+}
+
+
+// HTML SAFETY
+function escapeHTML(value){
+
+return String(value || "").replace(/[&<>"']/g,char=>({
+
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+
+}[char]));
+
+}
+
 </script>
+
 </body>
 </html>
