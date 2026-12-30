@@ -949,6 +949,82 @@ return;
 
 try{
 
+const verificationId = db.collection("verifications").doc().id;
+
+const verificationData = {
+date:new Date().toLocaleDateString("en-CA"),
+equipmentId:equipmentId,
+verifier:verifier,
+presence:presence,
+condition:condition,
+cycle:cycle,
+notes:notes,
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+user:auth.currentUser.email
+};
+
+const privateRef = db.collection("verifications").doc(verificationId);
+
+const publicRef = db.collection("public_verifications").doc(verificationId);
+
+const batch = db.batch();
+
+batch.set(privateRef,verificationData);
+
+batch.set(publicRef,{
+date:verificationData.date,
+equipmentId:equipmentId,
+verifier:verifier,
+presence:presence,
+condition:condition,
+cycle:cycle,
+notes:notes,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await batch.commit();
+
+showMessage(msg,"Verification saved successfully.");
+
+document.getElementById("verifyId").value = "";
+document.getElementById("verifier").value = "";
+document.getElementById("presence").value = "";
+document.getElementById("condition").value = "";
+document.getElementById("cycle").value = "";
+document.getElementById("notes").value = "";
+
+loadHistory();
+
+}catch(error){
+
+console.error(error);
+showMessage(msg,"Save Error: " + error.message);
+
+}
+
+}
+
+const equipmentId = document.getElementById("verifyId").value.trim();
+const verifier = document.getElementById("verifier").value.trim();
+const presence = document.getElementById("presence").value;
+const condition = document.getElementById("condition").value;
+const cycle = document.getElementById("cycle").value.trim();
+const notes = document.getElementById("notes").value.trim();
+
+const msg = document.getElementById("verifyMessage");
+
+if(!equipmentId || !verifier || !presence || !condition){
+showMessage(msg,"Please fill Equipment ID, Verifier, Presence and Condition.");
+return;
+}
+
+if(!auth.currentUser){
+showMessage(msg,"Please login again.");
+return;
+}
+
+try{
+
 await db.collection("verifications").add({
 
 date:new Date().toLocaleDateString("en-CA"),
