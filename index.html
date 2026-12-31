@@ -197,7 +197,7 @@ body{background:white}
 <h3>1. Upload Equipment Excel File</h3>
 <p class="small">
 Excel ගොනුවේ පළමු පේළියේ තීරු නාම ඇතුළත් කරන්න.
-Equipment ID, Equipment Name සහ Location යන තීරු භාවිතා කරන්න.
+Equipment ID, Equipment Name, Model සහ Location යන තීරු හතර භාවිතා කරන්න.
 </p>
 <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
 <button onclick="importExcel()">Upload Excel Data</button>
@@ -256,6 +256,7 @@ oninput="searchEquipment()">
 <th>Equipment ID</th>
 <th>Image</th>
 <th>Equipment Name</th>
+<th>Model</th>  
 <th>Location</th>
 <th>Details</th>
 </tr>
@@ -493,7 +494,14 @@ normalized["name"] ||
 normalized["description"] ||
 ""
 ).trim();
-
+const model = String(
+normalized["model"] ||
+normalized["model number"] ||
+normalized["model no"] ||
+normalized["model no."] ||
+normalized["modelnumber"] ||
+""
+).trim();
 const location = String(
 normalized["location"] ||
 normalized["department"] ||
@@ -505,13 +513,19 @@ if(!equipmentId) continue;
 
 const ref = db.collection("equipment").doc(equipmentId);
 
-batch.set(ref,{
+const equipmentRecord = {
 equipmentId:equipmentId,
 name:name,
 location:location,
 details:row,
 updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-},{merge:true});
+};
+
+if(model !== ""){
+equipmentRecord.model = model;
+}
+
+batch.set(ref,equipmentRecord,{merge:true});
 
 count++;
 total++;
@@ -547,7 +561,7 @@ showMessage(msg,"Upload Error: " + error.message);
 async function loadEquipment(){
 
 const table = document.getElementById("equipmentTable");
-table.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+table.innerHTML = "<tr><td colspan='6'>Loading...</td></tr>";
 
 try{
 
@@ -571,7 +585,7 @@ searchEquipment();
 
 console.error(error);
 
-table.innerHTML = "<tr><td colspan='5'>Error: " +
+table.innerHTML = "<tr><td colspan='6'>Error: " +
 escapeHTML(error.message) + "</td></tr>";
 
 }
@@ -590,9 +604,9 @@ const filtered = equipmentData.filter(item=>{
 return [
 item.equipmentId,
 item.name,
+item.model,
 item.location
 ].some(value=>String(value || "").toLowerCase().includes(query));
-
 });
 
 document.getElementById("equipmentCount").textContent =
@@ -642,7 +656,9 @@ tr.appendChild(imageCell);
 const name = document.createElement("td");
 name.textContent = item.name || "";
 tr.appendChild(name);
-
+const model = document.createElement("td");
+model.textContent = item.model || "";
+tr.appendChild(model);
 const location = document.createElement("td");
 location.textContent = item.location || "";
 tr.appendChild(location);
@@ -668,7 +684,7 @@ table.appendChild(tr);
 });
 
 if(filtered.length === 0){
-table.innerHTML = "<tr><td colspan='5'>No equipment records found.</td></tr>";
+table.innerHTML = "<tr><td colspan='6'>No equipment records found.</td></tr>";
 }
 
 }
