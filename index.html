@@ -222,7 +222,14 @@ Equipment ID, Equipment Name සහ Location යන තීරු භාවිත
 <button id="imageUploadButton" onclick="uploadEquipmentImage()">
 Save Equipment Image
 </button>
+<button
+id="bulkImageUploadButton"
+onclick="uploadSameNameImages()"
+style="background:#15803d">
 
+Upload Same Image to All Matching Equipment IDs
+
+</button>
 <div id="imageMessage" class="status hidden"></div>
 
 <p class="small">
@@ -891,7 +898,121 @@ closeImageModal();
 
 });
 
+// UPLOAD SAME IMAGE TO ALL EQUIPMENT WITH SAME NAME
+async function uploadSameNameImages(){
 
+const equipmentId =
+document.getElementById("imageEquipmentId").value.trim();
+
+const file =
+document.getElementById("equipmentImage").files[0];
+
+const msg = document.getElementById("imageMessage");
+const btn = document.getElementById("bulkImageUploadButton");
+
+if(!equipmentId || !file){
+showMessage(msg,"Please enter Equipment ID and select an image.");
+return;
+}
+
+if(!auth.currentUser){
+showMessage(msg,"Please login again.");
+return;
+}
+
+btn.disabled = true;
+
+try{
+
+showMessage(msg,"Finding matching equipment...");
+
+const selectedDoc =
+await db.collection("equipment").doc(equipmentId).get();
+
+if(!selectedDoc.exists){
+showMessage(msg,"Equipment ID not found.");
+return;
+}
+
+const selectedName =
+String(selectedDoc.data().name || "")
+.trim().replace(/\s+/g," ").toLowerCase();
+
+if(!selectedName){
+showMessage(msg,"Equipment name is empty.");
+return;
+}
+
+const snapshot =
+await db.collection("equipment").get();
+
+const matching = [];
+
+snapshot.forEach(doc=>{
+
+const name =
+String(doc.data().name || "")
+.trim().replace(/\s+/g," ").toLowerCase();
+
+if(name === selectedName){
+matching.push(doc);
+}
+
+});
+
+if(!confirm(
+"Matching Equipment IDs: " + matching.length +
+"\nApply the same image to all these records?"
+)){
+showMessage(msg,"Cancelled.");
+return;
+}
+
+showMessage(msg,"Compressing image...");
+
+const imageData = await compressImage(file);
+
+let updated = 0;
+
+for(let i=0;i<matching.length;i+=10){
+
+const batch = db.batch();
+
+matching.slice(i,i+10).forEach(doc=>{
+
+batch.update(doc.ref,{
+imageData:imageData,
+imageType:"image/jpeg",
+imageUpdatedAt:
+firebase.firestore.FieldValue.serverTimestamp()
+});
+
+});
+
+await batch.commit();
+
+updated += matching.slice(i,i+10).length;
+
+showMessage(msg,"Updated " + updated + " / " + matching.length);
+
+}
+
+showMessage(msg,"Successfully updated " + updated + " equipment images.");
+
+await loadEquipment();
+
+}catch(error){
+
+console.error(error);
+showMessage(msg,"Bulk Image Error: " + error.message);
+
+}finally{
+
+btn.disabled = false;
+
+}
+
+}
 // SAVE VERIFICATION
 async function saveVerification(){
 
