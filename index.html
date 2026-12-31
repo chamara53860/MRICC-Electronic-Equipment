@@ -789,7 +789,162 @@ img.src = objectUrl;
 
 
 // SAVE EQUIPMENT IMAGE TO FIRESTORE
+async function function normalizeEquipmentName(name){
+    return String(name || "")
+        .trim()
+        .replace(/\s+/g," ")
+        .toLowerCase();
+}
+
+// SAVE SAME IMAGE TO ALL EQUIPMENT WITH SAME NAME
 async function uploadEquipmentImage(){
+
+    const equipmentId =
+        document.getElementById("imageEquipmentId").value.trim();
+
+    const file =
+        document.getElementById("equipmentImage").files[0];
+
+    const msg = document.getElementById("imageMessage");
+    const btn = document.getElementById("imageUploadButton");
+
+    if(!equipmentId || !file){
+        showMessage(msg,"Please enter Equipment ID and select an image.");
+        return;
+    }
+
+    if(!auth.currentUser){
+        showMessage(msg,"Please login again.");
+        return;
+    }
+
+    btn.disabled = true;
+
+    try{
+
+        showMessage(msg,"Checking equipment records...");
+
+        // Find selected equipment
+        const selectedRef =
+            db.collection("equipment").doc(equipmentId);
+
+        const selectedDoc = await selectedRef.get();
+
+        if(!selectedDoc.exists){
+            showMessage(msg,"Equipment ID not found. Please upload Excel data first.");
+            return;
+        }
+
+        const selectedData = selectedDoc.data();
+        const selectedName = normalizeEquipmentName(selectedData.name);
+
+        // Get all equipment records
+        const snapshot = await db.collection("equipment").get();
+
+        let matchingRecords = [];
+
+        snapshot.forEach(doc=>{
+
+            const item = doc.data();
+
+            const sameName =
+                selectedName &&
+                normalizeEquipmentName(item.name) === selectedName;
+
+            if(doc.id === equipmentId || sameName){
+                matchingRecords.push(doc);
+            }
+
+        });
+
+        if(matchingRecords.length === 0){
+            showMessage(msg,"No matching equipment records found.");
+            return;
+        }
+
+        const existingImages = matchingRecords.filter(doc=>{
+            const item = doc.data();
+            return !!(item.imageData || item.imageUrl);
+        }).length;
+
+        const confirmMessage =
+            "Equipment Name: " + (selectedData.name || "Not specified") +
+            "\n\nMatching Equipment IDs: " + matchingRecords.length +
+            "\nExisting images to replace: " + existingImages +
+            "\n\nDo you want to apply this image to all matching Equipment IDs?";
+
+        if(!confirm(confirmMessage)){
+            showMessage(msg,"Image upload cancelled.");
+            return;
+        }
+
+        // Compress image only once
+        showMessage(msg,"Compressing image...");
+
+        const imageData = await compressImage(file);
+
+        // Update records in small batches
+        const batchSize = 10;
+        let updatedCount = 0;
+
+        for(let i = 0; i < matchingRecords.length; i += batchSize){
+
+            const batch = db.batch();
+
+            const group = matchingRecords.slice(i,i + batchSize);
+
+            group.forEach(doc=>{
+
+                batch.update(doc.ref,{
+                    imageData:imageData,
+                    imageType:"image/jpeg",
+                    imageUpdatedAt:
+                        firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+            });
+
+            await batch.commit();
+
+            updatedCount += group.length;
+
+            showMessage(
+                msg,
+                "Updating equipment images: " +
+                updatedCount + " / " + matchingRecords.length
+            );
+
+        }
+
+        showMessage(
+            msg,
+            "Successfully saved the same image to " +
+            updatedCount + " Equipment IDs!"
+        );
+
+        document.getElementById("equipmentImage").value = "";
+        document.getElementById("imagePreviewBox").classList.add("hidden");
+        document.getElementById("imagePreview").src = "";
+        document.getElementById("imageEquipmentId").value = "";
+
+        await loadEquipment();
+
+    }catch(error){
+
+        console.error("Bulk Image Save Error:",error);
+
+        showMessage(
+            msg,
+            "Image Save Error: " + error.message
+        );
+
+    }finally{
+
+        btn.disabled = false;
+
+    }
+
+}
 
 const equipmentId = document.getElementById("imageEquipmentId").value.trim();
 const file = document.getElementById("equipmentImage").files[0];
