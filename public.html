@@ -160,7 +160,7 @@ th,td{font-size:12px;padding:7px}
 <h3>Equipment Search</h3>
 
 <input id="searchInput"
-placeholder="Search Equipment ID / Name / Location"
+placeholder="Search Equipment ID / Name / Model Number / Location"
 oninput="searchEquipment()">
 
 <div id="equipmentCount" class="small"></div>
@@ -172,11 +172,12 @@ oninput="searchEquipment()">
 <th>Equipment ID</th>
 <th>Image</th>
 <th>Equipment Name</th>
+<th>Model Number</th>
 <th>Location</th>
 </tr>
 </thead>
 <tbody id="equipmentTable">
-<tr><td colspan="4">Loading equipment...</td></tr>
+<tr><td colspan="5">Loading equipment...</td></tr>
 </tbody>
 </table>
 </div>
@@ -273,7 +274,7 @@ async function loadEquipment(){
 const table = document.getElementById("equipmentTable");
 
 table.innerHTML =
-"<tr><td colspan='4'>Loading...</td></tr>";
+"<tr><td colspan='5'>Loading...</td></tr>";
 
 try{
 
@@ -299,7 +300,7 @@ searchEquipment();
 console.error(error);
 
 table.innerHTML =
-"<tr><td colspan='4'>Unable to load equipment information: " +
+"<tr><td colspan='5'>Unable to load equipment information: " +
 escapeHTML(error.message) + "</td></tr>";
 
 }
@@ -320,6 +321,7 @@ const filtered = equipmentData.filter(item=>{
 return [
 item.equipmentId,
 item.name,
+item.model,
 item.location
 ].some(value=>
 String(value || "").toLowerCase().includes(query)
@@ -378,6 +380,14 @@ const name = document.createElement("td");
 name.textContent = item.name || "";
 tr.appendChild(name);
 
+// MODEL NUMBER
+
+const model = document.createElement("td");
+model.textContent = item.model || "";
+tr.appendChild(model);
+
+// LOCATION
+
 const location = document.createElement("td");
 location.textContent = item.location || "";
 tr.appendChild(location);
@@ -389,7 +399,7 @@ table.appendChild(tr);
 if(filtered.length === 0){
 
 table.innerHTML =
-"<tr><td colspan='4'>No equipment records found.</td></tr>";
+"<tr><td colspan='5'>No equipment records found.</td></tr>";
 
 }
 
